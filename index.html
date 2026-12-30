@@ -17104,6 +17104,7 @@ const validTooth=n=>S.num==='FDI'?ALL.includes(n):(n>=1&&n<=32);
 const toFdi=n=>S.num==='FDI'?n:fromUni(n);
 
 /* ---------- risk logic ---------- */
+const COMPLETE_MIN=0.9; // cautious cut-off: 90% of the 6 sites on every present tooth. Needs periodontist sign-off.
 function metrics(p){
  const m={sites:0,bop:0,plq:0,n5:0,n6:0,tp5:0,tp6:0,maxPD:0,maxCAL:0,calAssumed:false,recUnch:0,t1:0,t3c:0,t5:0,t6:0,miss:0,missP:0,furc:0,mob:0,present:0,inv:0};
  for(const f of ALL){const t=p.teeth[f];
@@ -17117,6 +17118,7 @@ function metrics(p){
     else{const cal=pd+rc;if((pd>=4||rc>0)&&cal>0){tc=Math.max(tc,cal);m.maxCAL=Math.max(m.maxCAL,cal);if(cal>=3)involved=true}}}}
   if(tc>=1)m.t1++;if(tc>=3)m.t3c++;if(tc>=5)m.t5++;if(tp>=5)m.tp5++;if(tp>=6)m.tp6++;
   if(involved)m.inv++;}
+ m.possible=m.present*6;m.complete=m.possible>0&&m.sites/m.possible>=COMPLETE_MIN;
  m.bopP=m.sites?Math.round(100*m.bop/m.sites):0;m.plqP=m.sites?Math.round(100*m.plq/m.sites):0;return m;}
 function suggest(p,m){
  if(!m.sites)return null;const why=[];let stage=0;
@@ -17147,7 +17149,7 @@ function pra(p,m){
  const hi=rows.filter(x=>x.l===2).length,mo=rows.filter(x=>x.l===1).length;
  return {rows,overall:hi>=2?2:(hi==1||mo>=2)?1:0};}
 function eff(p){const m=metrics(p),s=suggest(p,m),pr=pra(p,m);
- const o={m,s,pr,stage:null,grade:null,risk:pr.overall,dx:null};
+ const o={m,s,pr,stage:null,grade:null,risk:pr.overall,dx:null,inc:!m.complete};
  if(s){o.dx=s.dx;o.stage=s.stage;o.grade=s.grade;
   if(p.stage!=='auto'){if(['health','gingi'].includes(p.stage)){o.dx=p.stage;o.stage=0}else{o.dx='perio';o.stage=+p.stage}}
   if(p.grade!=='auto')o.grade=p.grade;}
@@ -17155,24 +17157,29 @@ function eff(p){const m=metrics(p),s=suggest(p,m),pr=pra(p,m);
 const STG=['','I','II','III','IV'];
 function icdOf(p,o){let c=p.icd&&p.icd!=='auto'?p.icd:(o.dx==='gingi'?'K05.1':o.dx==='perio'?'K05.3':'');if(p.icd==='none')c='';const r=ICD.find(x=>x[0]===c);return r?r[0]+' '+r[1]:''}
 function odoList(p){const out=[];for(const f of ALL){const d=p.odo&&p.odo[f];if(!d)continue;const c=CONDS.find(x=>x[0]===d.cond);out.push(`${lab(f)} ${c?(S.lang==='ar'?c[2]:c[1]):''} (${t('st'+(STS.indexOf(d.st)+1))})${d.note?': '+d.note:''}`)}return out}
-function dxText(p,o,lang){const T=TR[lang];if(!o.s)return T.nodata;
+const incTxt=(o,lang)=>lang==='ar'?`غير مقيَّم: الشارت غير مكتمل (${o.m.sites} من ${o.m.possible} موضعًا مسجلًا)`:`Not assessed: chart incomplete (${o.m.sites} of ${o.m.possible} sites charted)`;
+const incDx=(p,o)=>o.inc&&p.stage==='auto',incRisk=(p,o)=>o.inc&&p.risk==='auto';
+const riskTxt=(p,o,lang)=>incRisk(p,o)?incTxt(o,lang):TR[lang][RL[o.risk]];
+function dxText(p,o,lang){const T=TR[lang];if(!o.s)return T.nodata;if(incDx(p,o))return incTxt(o,lang);
  if(o.dx==='health')return T.health;if(o.dx==='gingi')return T.gingi;if(o.dx==='review')return T.review;
  return T.perio+' — '+T.stage+' '+STG[o.stage]+', '+T.grade+' '+o.grade+', '+T[o.s.extent==='gen'?'gen':'loc']+(o.s.prov&&p.stage==='auto'?(lang==='ar'?' (حد أدنى: الانحسار غير مسجل)':' (minimum stage: recession not charted)'):'')+(o.s.gNA&&p.grade==='auto'&&o.dx==='perio'?(lang==='ar'?' (الدرجة غير مقيّمة: لا نسبة أشعة)':' (grade not assessed: no x-ray ratio)'):'');}
 const RL=['low','mod','high'];
-const UNIS=[['cairo','Cairo University','جامعة القاهرة'],['asu','Ain Shams University','جامعة عين شمس'],['alex','Alexandria University','جامعة الإسكندرية'],['mansoura','Mansoura University','جامعة المنصورة'],['azhar','Al-Azhar University','جامعة الأزهر'],['tanta','Tanta University','جامعة طنطا'],['scu','Suez Canal University','جامعة قناة السويس'],['zagazig','Zagazig University','جامعة الزقازيق'],['minia','Minia University','جامعة المنيا'],['assiut','Assiut University','جامعة أسيوط'],['menoufia','Menoufia University','جامعة المنوفية'],['benha','Benha University','جامعة بنها'],['fayoum','Fayoum University','جامعة الفيوم'],['bsu','Beni-Suef University','جامعة بني سويف'],['sohag','Sohag University','جامعة سوهاج'],['svu','South Valley University','جامعة جنوب الوادي'],['kfs','Kafrelsheikh University','جامعة كفر الشيخ'],['damanhour','Damanhour University','جامعة دمنهور'],['damietta','Damietta University','جامعة دمياط'],['suez','Suez University','جامعة السويس'],['aswan','Aswan University','جامعة أسوان']];
+const UNIS=[['cairo','Cairo University','جامعة القاهرة'],['asu','Ain Shams University','جامعة عين شمس'],['alex','Alexandria University','جامعة الإسكندرية'],['mansoura','Mansoura University','جامعة المنصورة'],['azhar','Al-Azhar University','جامعة الأزهر'],['tanta','Tanta University','جامعة طنطا'],['scu','Suez Canal University','جامعة قناة السويس'],['zagazig','Zagazig University','جامعة الزقازيق'],['minia','Minia University','جامعة المنيا'],['assiut','Assiut University','جامعة أسيوط'],['menoufia','Menoufia University','جامعة المنوفية'],['fayoum','Fayoum University','جامعة الفيوم'],['bsu','Beni-Suef University','جامعة بني سويف'],['kfs','Kafrelsheikh University','جامعة كفر الشيخ'],['suez','Suez University','جامعة السويس'],];
 const placeText=(p,ar)=>{const u=UNIS.find(x=>x[0]===p.uni);return u?(ar?u[2]:u[1]):(p.placeName||'')};
 function cleanDef(){const d=S.def||{},c=cleanPatient({teeth:{},...d}),o={};if(!c)return o;for(const k of ['place','uni','placeName','doc','sup'])if(c[k])o[k]=c[k];return o}
 const deptLine=(p,ar)=>{const d=p.dept==='surgery'?(ar?'جراحة الفم':'Oral surgery'):p.dept==='other'?(p.deptTxt||(ar?'قسم آخر':'Other')):(ar?'علاج اللثة':'Periodontics');const pl=p.place==='hospital'?(ar?'مستشفى':'Hospital'):p.place==='clinic'?(ar?'عيادة':'Clinic'):p.place==='university'?(ar?'كلية طب الأسنان':'Faculty of Dentistry'):'';const pn=placeText(p,ar);return d+(pl?' · '+pl+(pn?': '+pn:''):(pn?' · '+pn:''))};
 const signLine=(p,ar)=>[p.doc?(ar?'الطبيب: ':'Physician: ')+p.doc:'',p.sup?(ar?'المشرف: ':'Supervisor: ')+p.sup:''].filter(Boolean).join('   ');
 const dxOkP=p=>!!(p.soap&&p.soap.dxOk);
-function dxShow(p,o,lang){return dxOkP(p)?dxText(p,o,lang):(o.s?(lang==='ar'?'نتائج لمناقشتها مع طبيبك':'Findings to discuss with your dentist'):dxText(p,o,lang))}
+function dxShow(p,o,lang){if(o.s&&incDx(p,o))return incTxt(o,lang);return dxOkP(p)?dxText(p,o,lang):(o.s?(lang==='ar'?'نتائج لمناقشتها مع طبيبك':'Findings to discuss with your dentist'):dxText(p,o,lang))}
 function genComments(p,o,lang){
  const m=o.m,ar=lang==='ar',T=TR[lang];if(!o.s)return '';
  const L=[];
+ if(o.inc)L.push(ar?`الشارت غير مكتمل: ${m.sites} من ${m.possible} موضعًا مسجلًا. النسب أدناه على المواضع المسجلة فقط.`:`Chart incomplete: ${m.sites} of ${m.possible} sites charted. Percentages below cover charted sites only.`);
  L.push(ar?`النتائج: ${dxShow(p,o,lang)}. نزيف ${m.bopP}%، بلاك ${m.plqP}%، ${m.n5} موضع بعمق ≥5 مم (أقصى عمق ${m.maxPD} مم)، أقصى فقد ارتباط ${m.maxCAL} مم، ${m.miss} أسنان مفقودة.`
   :`Findings: ${dxShow(p,o,lang)}. BOP ${m.bopP}%, plaque ${m.plqP}%, ${m.n5} sites with PD ≥5 mm (max ${m.maxPD} mm), max CAL ${m.maxCAL} mm, ${m.miss} teeth missing.`);
- L.push((ar?'الخطورة: ':'Risk: ')+T[RL[o.risk]]+'.');
+ L.push((ar?'الخطورة: ':'Risk: ')+riskTxt(p,o,lang)+'.');
  if(p.prev){const pm=metrics({teeth:p.prev.teeth});if(pm.sites)L.push(ar?`التغيير منذ ${p.prev.date}: النزيف ${pm.bopP}% ← ${m.bopP}%، البلاك ${pm.plqP}% ← ${m.plqP}%، مواضع عمق ≥5 مم: ${pm.n5} ← ${m.n5}.`:`Change since ${p.prev.date}: BOP ${pm.bopP}% → ${m.bopP}%, plaque ${pm.plqP}% → ${m.plqP}%, sites PD ≥5 mm ${pm.n5} → ${m.n5}.`)}
+ if(incDx(p,o)||incRisk(p,o)){L.push(ar?'الخطة: أكمل تسجيل الشارت أولًا. لا خطة مقترحة قبل ذلك.':'Plan: complete the chart first. No plan is suggested until then.');return L.join('\n')}
  L.push(ar?'الخطة المقترحة (للطبيب أن يؤكد):':'Suggested plan (dentist to confirm):');
  let i=1;const add=x=>L.push((i++)+'. '+x);
  add(ar?'تعليمات صحة الفم وتحفيز المريض على التحكم في البلاك.':'Oral hygiene instruction and plaque control motivation.');
@@ -17497,7 +17504,8 @@ function mouthSummary(p,lang){const ar=lang==='ar',sep=ar?'، ':', ',L=[],m=metr
  L.push(ar?`الأسنان الموجودة: ${pres.length} من 32.`:`Teeth present: ${pres.length} of 32.`);
  const deep=fa.filter(([f,x])=>x.n5>0).map(([f])=>f);
  L.push(deep.length?(ar?`جيوب ≥5 مم في ${deep.length} أسنان: ${lbs(deep)}.`:`Pockets ≥5 mm on ${deep.length} teeth: ${lbs(deep)}.`):(ar?'لا جيوب ≥5 مم مسجلة.':'No pockets ≥5 mm charted.'));
- if(m.sites)L.push(ar?`نزيف عند السبر ${m.bopP}% من المواضع، بلاك ${m.plqP}%.`:`Bleeding on probing at ${m.bopP}% of sites, plaque at ${m.plqP}%.`);
+ if(!m.complete)L.splice(1,0,ar?`الشارت غير مكتمل: ${m.sites} من ${m.possible} موضعًا مسجلًا.`:`Chart incomplete: ${m.sites} of ${m.possible} sites charted.`);
+ if(m.sites)L.push(ar?`نزيف عند السبر ${m.bopP}% من ${m.sites} موضعًا مسجلًا، بلاك ${m.plqP}%.`:`Bleeding on probing at ${m.bopP}% of the ${m.sites} charted sites, plaque at ${m.plqP}%.`);
  const R=['','I','II','III'];
  const fu=fa.filter(([f,x])=>x.furc>0).map(([f,x])=>lab(f)+' ('+R[x.furc]+')'),mo=fa.filter(([f,x])=>x.mob>0).map(([f,x])=>lab(f)+' ('+x.mob+')');
  if(fu.length)L.push((ar?'تشعب: ':'Furcation: ')+fu.join(sep)+'.');if(mo.length)L.push((ar?'حركة: ':'Mobility: ')+mo.join(sep)+'.');
@@ -17671,8 +17679,9 @@ function plainTooth(p,f,lang){const x=toothFacts(p,f);if(!x)return '';const ar=l
 function plainSummary(p,lang){const ar=lang==='ar',o=eff(p),m=o.m,L=[];if(!o.s)return ar?'لا توجد قياسات بعد.':'No measurements yet.';
  const pres=ALL.filter(f=>!p.teeth[f].miss).length;
  L.push(ar?`فحصنا ${pres} سنًا.`:`We checked ${pres} teeth.`);
+ if(!m.complete)L.push(ar?'الفحص لم يكتمل بعد، فهذه الأرقام جزئية.':'The check is not finished yet, so these numbers are partial.');
  L.push(m.n5?(ar?`${m.n5} موضعًا حول الأسنان بعمق 5 مم أو أكثر.`:`${m.n5} spots around the teeth are 5 mm deep or more.`):(ar?'لا توجد جيوب بعمق 5 مم أو أكثر.':'No spots are 5 mm deep or more.'));
- L.push(ar?`نزفت اللثة في ${m.bopP}% من المواضع. في الفم الصحي يكون أقل من نحو 10%.`:`The gums bled at ${m.bopP}% of the spots. In a healthy mouth it is below about 10%.`);
+ L.push(ar?`نزفت اللثة في ${m.bopP}% من المواضع المسجلة. في الفم الصحي يكون أقل من نحو 10%.`:`The gums bled at ${m.bopP}% of the charted spots. In a healthy mouth it is below about 10%.`);
  const s=o.s,okd=p.soap&&p.soap.dxOk;if(s&&!okd)L.push(ar?'سيشرح لك طبيبك معنى هذه القياسات.':'Your dentist will explain what these measurements mean.');if(s&&okd){const dxk=s.dx;
   if(dxk==='health')L.push(ar?'لثتك تبدو سليمة.':'Your gums look healthy.');
   else if(dxk==='review')L.push(ar?'سجلنا جيوبًا أو فقدًا في ارتباط اللثة. سيشرح لك طبيبك ذلك.':'We charted some deeper pockets or attachment loss. Your dentist will explain this.');
@@ -17923,13 +17932,13 @@ function soapLines(p,lang){const s=sp(p),ar=lang==='ar',L=[];const c=CCFLAT.find
  if(fin)L.push((ar?'الفرز: ':'Triage: ')+TRI[fin][ar?1:0]+' — '+TRI[fin][ar?3:2]);
  const o=eff(p);if(o.s||s.oExtra)L.push((ar?'O (فحص): ':'O (Objective): ')+(o.s?msText(p):'')+(s.oExtra?' '+s.oExtra:''));
  const dxo=DXS.find(d=>d[0]===s.dx&&d[0]);const a=[o.s?dxText(p,o,lang):'',dxo?(ar?dxo[2]:dxo[1]):''].filter(Boolean);
- if(a.length)L.push((ar?'A (تقييم): ':'A (Assessment): ')+a.join('; ')+(s.dxOk?(ar?' (مؤكد من الطبيب)':' (confirmed by dentist)'):(ar?' (اقتراح، لم يؤكد بعد)':' (suggestion, not yet confirmed)'))+'.');
+ if(a.length)L.push((ar?'A (تقييم): ':'A (Assessment): ')+a.join('; ')+(o.s&&incDx(p,o)?'':s.dxOk?(ar?' (مؤكد من الطبيب)':' (confirmed by dentist)'):(ar?' (اقتراح، لم يؤكد بعد)':' (suggestion, not yet confirmed)'))+'.');
  const pl=s.plan.map(id=>PLANS.find(x=>x[0]===id)).filter(Boolean).map(x=>ar?x[2]:x[1]);if(s.fu)pl.push((ar?'متابعة: ':'Follow-up: ')+(FUS.find(f=>f[0]===s.fu)||[])[ar?2:1]);if(s.planTxt)pl.push(s.planTxt);
  if(pl.length)L.push((ar?'P (خطة): ':'P (Plan): ')+pl.join('; ')+'.');return L}
 function renderHx(){const p=P(),h=hx(p),ar=S.lang==='ar',T=t;
  const chip=(txt,on,attr)=>`<button class="chipb ${on?'on':''}" ${attr}>${esc(txt)}</button>`;
  const fld=(k,l,ty)=>`<label class="f">${l}<input data-hx="${k}" value="${esc(h[k]||'')}"></label>`;
- let o=`<div class="card" style="text-align:center"><button class="sb" data-open="1" style="width:100%;padding:12px;font-weight:700;font-size:15px">⬆ ${ar?'متابعة حالة محفوظة (PDF)':'Continue a saved case (PDF)'}</button><p class="note">${ar?'افتح ملف PDF أو ملف النسخة الاحتياطية الذي حفظته سابقًا.':'Open the PDF or backup file you saved before.'}</p></div>`+`<div class="card"><h3>${ar?'اسم المريض':'Patient name'}</h3><label class="f"><input data-pname="1" value="${esc(p.name==='Patient'?'':p.name)}" placeholder="${ar?'اكتب الاسم هنا':'Type the name here'}" autocomplete="off"></label><p class="note">${ar?'بالكتابة فقط. لا تنطق الاسم للميكروفون.':'Typing only. Do not say the name to the microphone.'}</p></div>`+`<div class="card"><h3>${ar?'القسم والمكان':'Department and place'}</h3><div class="grid2"><label class="f">${ar?'القسم':'Department'}<select data-dept="dept"><option value="perio" ${p.dept==='perio'?'selected':''}>${ar?'علاج اللثة':'Periodontics'}</option><option value="surgery" ${p.dept==='surgery'?'selected':''}>${ar?'جراحة الفم':'Oral surgery'}</option><option value="other" ${p.dept==='other'?'selected':''}>${ar?'آخر (اكتب)':'Other (write)'}</option></select></label><label class="f">${ar?'المكان':'Place'}<select data-dept="place"><option value="">—</option><option value="clinic" ${p.place==='clinic'?'selected':''}>${ar?'عيادة':'Clinic'}</option><option value="hospital" ${p.place==='hospital'?'selected':''}>${ar?'مستشفى':'Hospital'}</option><option value="university" ${p.place==='university'?'selected':''}>${ar?'كلية طب الأسنان':'Faculty of Dentistry'}</option></select></label></div>${p.dept==='other'?`<label class="f">${ar?'اسم القسم':'Department name'}<input data-dept="deptTxt" value="${esc(p.deptTxt)}"></label>`:''}<label class="f">${ar?'الجامعة':'University'}<select data-dept="uni"><option value="">—</option>${UNIS.map(u=>`<option value="${u[0]}" ${p.uni===u[0]?'selected':''}>${esc(ar?u[2]:u[1])}</option>`).join('')}<option value="other" ${p.uni==='other'?'selected':''}>${ar?'أخرى (اكتب)':'Other (write)'}</option></select></label>${(p.uni===''||p.uni==='other')?`<label class="f">${ar?'اسم العيادة أو المستشفى':'Clinic or hospital name'}<input data-dept="placeName" value="${esc(p.placeName)}" autocomplete="off"></label>`:''}<div class="grid2"><label class="f">${ar?'اسم الطبيب (يُطبع في التقرير)':'Physician name (printed on report)'}<input data-dept="doc" value="${esc(p.doc)}" autocomplete="off"></label><label class="f">${ar?'اسم المشرف':'Supervisor name'}<input data-dept="sup" value="${esc(p.sup)}" autocomplete="off"></label></div><p class="note">${ar?'القائمة أسماء فقط، دون شعارات. هي من مصادر عامة وليست من المجلس الأعلى للجامعات: تأكد من وجود الكلية.':'Names only, no logos. The list comes from public sources, not the Supreme Council of Universities: check the faculty exists. Place and physician names are kept on this device as settings.'}</p>${p.dept==='surgery'?`<p class="note">${ar?'قوائم الجراحة أدناه إضافة مني وليست من SDCEP. لا تحتوي بروتوكولات أو نص موافقة.':'The surgery entries below are my addition, not from SDCEP. They hold no protocols or consent text.'}</p>`:''}</div>`+soapHTML(p)+`<div class="card"><h3>${T('hxCond')}</h3><div class="chips">${CONDS_H.map(c=>chip(ar?CONDS_AR[c[0]]:c[1],h.cond.includes(c[0]),`data-c="${c[0]}"`)).join('')}</div></div>
+ let o=`<div class="card" style="text-align:center"><button class="sb" data-open="1" style="width:100%;padding:12px;font-weight:700;font-size:15px">⬆ ${ar?'متابعة حالة محفوظة (PDF)':'Continue a saved case (PDF)'}</button><p class="note">${ar?'افتح ملف PDF أو ملف النسخة الاحتياطية الذي حفظته سابقًا.':'Open the PDF or backup file you saved before.'}</p></div>`+`<div class="card"><h3>${ar?'اسم المريض':'Patient name'}</h3><label class="f"><input data-pname="1" value="${esc(p.name==='Patient'?'':p.name)}" placeholder="${ar?'اكتب الاسم هنا':'Type the name here'}" autocomplete="off"></label><p class="note">${ar?'بالكتابة فقط. لا تنطق الاسم للميكروفون.':'Typing only. Do not say the name to the microphone.'}</p></div>`+`<div class="card"><h3>${ar?'القسم والمكان':'Department and place'}</h3><div class="grid2"><label class="f">${ar?'القسم':'Department'}<select data-dept="dept"><option value="perio" ${p.dept==='perio'?'selected':''}>${ar?'علاج اللثة':'Periodontics'}</option><option value="surgery" ${p.dept==='surgery'?'selected':''}>${ar?'جراحة الفم':'Oral surgery'}</option><option value="other" ${p.dept==='other'?'selected':''}>${ar?'آخر (اكتب)':'Other (write)'}</option></select></label><label class="f">${ar?'المكان':'Place'}<select data-dept="place"><option value="">—</option><option value="clinic" ${p.place==='clinic'?'selected':''}>${ar?'عيادة':'Clinic'}</option><option value="hospital" ${p.place==='hospital'?'selected':''}>${ar?'مستشفى':'Hospital'}</option><option value="university" ${p.place==='university'?'selected':''}>${ar?'كلية طب الأسنان':'Faculty of Dentistry'}</option></select></label></div>${p.dept==='other'?`<label class="f">${ar?'اسم القسم':'Department name'}<input data-dept="deptTxt" value="${esc(p.deptTxt)}"></label>`:''}<label class="f">${ar?'الجامعة':'University'}<select data-dept="uni"><option value="">—</option>${UNIS.map(u=>`<option value="${u[0]}" ${p.uni===u[0]?'selected':''}>${esc(ar?u[2]:u[1])}</option>`).join('')}<option value="other" ${p.uni==='other'?'selected':''}>${ar?'أخرى (اكتب)':'Other (write)'}</option></select></label>${(p.uni===''||p.uni==='other')?`<label class="f">${ar?'اسم العيادة أو المستشفى':'Clinic or hospital name'}<input data-dept="placeName" value="${esc(p.placeName)}" autocomplete="off"></label>`:''}<div class="grid2"><label class="f">${ar?'اسم الطبيب (يُطبع في التقرير)':'Physician name (printed on report)'}<input data-dept="doc" value="${esc(p.doc)}" autocomplete="off"></label><label class="f">${ar?'اسم المشرف':'Supervisor name'}<input data-dept="sup" value="${esc(p.sup)}" autocomplete="off"></label></div><p class="note">${ar?'القائمة أسماء فقط، دون شعارات: 15 جامعة حكومية ذكرتها مصدران عامان على الأقل لها كلية طب أسنان. ليست من المجلس الأعلى للجامعات. غير ذلك اختر «أخرى».':'Names only, no logos. 15 public universities, each named as having a dental faculty by at least two public sources. Not from the Supreme Council of Universities. For any other, choose Other. Place and physician names are kept on this device as settings.'}</p>${p.dept==='surgery'?`<p class="note">${ar?'قوائم الجراحة أدناه إضافة مني وليست من SDCEP. لا تحتوي بروتوكولات أو نص موافقة.':'The surgery entries below are my addition, not from SDCEP. They hold no protocols or consent text.'}</p>`:''}</div>`+soapHTML(p)+`<div class="card"><h3>${T('hxCond')}</h3><div class="chips">${CONDS_H.map(c=>chip(ar?CONDS_AR[c[0]]:c[1],h.cond.includes(c[0]),`data-c="${c[0]}"`)).join('')}</div></div>
  <div class="card"><h3>${T('hxAllergy')}</h3><div class="chips">${h.allergy.map((a,i)=>chip(a.label+' ✕',true,`data-del="allergy:${i}"`)).join('')||`<span class="note">—</span>`}</div>
  <div class="addrow"><input id="inAl" placeholder="${T('hxType')}" autocomplete="off"><button class="sb" data-add="allergy">＋</button></div><div id="sgAllergy" class="sg"></div></div>
  <div class="card"><h3>${T('hxMeds')}</h3><div class="chips">${h.meds.map((a,i)=>chip(a.label+' ✕',true,`data-del="meds:${i}"`)).join('')||`<span class="note">—</span>`}</div>
@@ -17995,7 +18004,7 @@ function renderRisk(){
   <label class="f">${T('riskL')}<select data-f="risk">${opt('auto',p.risk,T('auto'))}${[0,1,2].map(i=>opt(i,p.risk,T(RL[i]))).join('')}</select></label>
   <label class="f">${T('icd')}<select data-f="icd">${opt('auto',p.icd,T('auto')+(icdOf({icd:'auto'},o)?' — '+icdOf({icd:'auto'},o):''))}${opt('none',p.icd,'—')}${ICD.map(c=>opt(c[0],p.icd,c[0]+' '+c[1])).join('')}</select></label></div><p class="note">${T('icdN')}</p>`;}
  h+=`</div><div class="card"><h3>${T('praT')}</h3><table class="pra">`+o.pr.rows.map(r=>`<tr><td>${T(r.k)}</td><td>${esc(r.v)}</td><td>${chip(r.l,r.l==null?'–':T(RL[r.l]))}</td></tr>`).join('')+`</table>
- <p>${T('overall')}: ${chip(o.risk,T(RL[o.risk]))}</p><p class="note">${T('cmtNote')}</p><p class="note">${T('disc')}</p></div>`+filesHTML()+srcHTML();
+ <p>${T('overall')}: ${chip(incRisk(p,o)?null:o.risk,esc(riskTxt(p,o,S.lang)))}</p><p class="note">${T('cmtNote')}</p><p class="note">${T('disc')}</p></div>`+filesHTML()+srcHTML();
  h+=`<p class="note">${t('calN')}</p>`;$('#riskTab').innerHTML=h;}
 $('#riskTab').addEventListener('click',async e=>{const b=e.target.closest('[data-fx]');if(!b)return;const a=b.dataset.fx;
  if(a==='one')exportData(false);else if(a==='all')exportData(true);else if(a==='imp')$('#fIn').click();
@@ -18020,25 +18029,25 @@ function renderReport(){
   ch+=`<table class="rc"><tr><th>${S.num}</th>${list.map(f=>`<th>${lab(f)}</th>`).join('')}</tr>`;
   for(const sf of [top,bot]){const [a,b]=reportCells(p,list,sf);ch+=`<tr><th>${t(sf?'lingual':'buccal').slice(0,3)} ${t('pd')===TR.en.pd?'PD':'PD'}</th>${a}</tr><tr><th>${t('rec')===TR.en.rec?'REC':'REC'}</th>${b}</tr>`}
   ch+='</table>';}
- const lv=['l0','l1','l2'][o.risk];
+ const lv=incRisk(p,o)?'':['l0','l1','l2'][o.risk];
  $('#pdfWarn').textContent=S.lang==='ar'?'ملف PDF يحتوي بيانات المريض كاملة بشكل مقروء، ويمكن إعادة فتحه في PerioYalla. احتفظ به بخصوصية.':'The PDF holds the full patient data in readable form and reopens in PerioYalla. Keep it private. The backup file can be password-protected.';
  $('#rbtns').innerHTML=`<button data-r="print">🖨 ${t('print')}</button><button data-r="share" class="wa">📤 ${t('share')}</button><button data-r="wa" class="wa">WhatsApp</button><button data-r="mail" class="alt">✉ ${t('mail')}</button><button data-r="pdf" class="wa">⬇ ${t('pdf')}</button><button data-r="backup" class="alt">💾 ${S.lang==='ar'?'ملف نسخ احتياطي (يفتح في PerioYalla فقط)':'Backup file (opens only in PerioYalla)'}</button><button data-r="dl" class="alt">⬇ ${t('dl')}</button><button data-r="regen" class="alt">↻ ${t('regen')}</button>`;
  $('#rep').innerHTML=`<label class="f noprint" style="margin-bottom:8px">${t('clinic')}<input id="clinicIn" value="${esc(S.clinic)}"></label>
  <img class="rlogo" src="${LG_L}" alt="PerioYalla">${S.clinic?`<h2>${esc(S.clinic)}</h2>`:''}
  <div class="meta"><b>${esc(p.name||'—')}</b><span>${t('age')}: ${esc(p.age||'—')}</span><span>${t('date')}: ${esc(p.date)}</span><span>${esc(deptLine(p,S.lang==='ar'))}</span>${p.sample?`<span style="color:#dc2626">(${t('sample')})</span>`:''}</div>
- <div class="meta"><span>${t('bop')} <b>${m.bopP}%</b></span><span>${t('plq')} <b>${m.plqP}%</b></span><span>PD≥5: <b>${m.n5}</b></span><span>${t('missing')}: <b>${m.miss}</b></span></div>
+ <div class="meta"><span style="${m.complete?'':'color:#b45309;font-weight:700'}">${S.lang==='ar'?'المواضع المسجلة':'Sites charted'}: <b>${m.sites}/${m.possible}</b>${m.complete?'':(S.lang==='ar'?' (غير مكتمل، النسب على المسجل فقط)':' (incomplete, percentages cover charted sites only)')}</span><span>${t('bop')} <b>${m.bopP}%</b></span><span>${t('plq')} <b>${m.plqP}%</b></span><span>PD≥5: <b>${m.n5}</b></span><span>${t('missing')}: <b>${m.miss}</b></span></div>
  ${ch}
- <p><b>${esc(dxShow(p,o,S.lang))}</b> &nbsp; <span class="chip ${lv}">${t('riskL')}: ${t(RL[o.risk])}</span>${icdOf(p,o)&&dxOkP(p)?` &nbsp; <span class="note">ICD-10 ${esc(icdOf(p,o))}</span>`:''}</p>
+ <p><b>${esc(dxShow(p,o,S.lang))}</b> &nbsp; <span class="chip ${lv}">${t('riskL')}: ${esc(riskTxt(p,o,S.lang))}</span>${icdOf(p,o)&&dxOkP(p)?` &nbsp; <span class="note">ICD-10 ${esc(icdOf(p,o))}</span>`:''}</p>
  <div class="msum"><b>${t('msT')}:</b> ${esc(msText(p))}</div>
  ${hxReportHTML(p)}
  ${soapLines(p,S.lang).length?`<div class="soapR">${soapLines(p,S.lang).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:''}
  ${odoList(p).length?`<p><b>${t('odo')}</b><br>${odoList(p).map(esc).join('<br>')}</p>`:''}
  <div id="rcom" contenteditable="true" dir="auto">${esc(p.comments)}</div>
  <div class="qrbox"><canvas id="qrc"></canvas><p class="note">${t('qrCap')}</p></div>
- <p class="note" style="margin-top:10px">${t('disc')}</p><div style="display:flex;gap:32px;margin-top:34px;flex-wrap:wrap"><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'الطبيب':'Physician'}: ${esc(p.doc)}<br>${t('sign')}</div><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'المشرف':'Supervisor'}: ${esc(p.sup)}<br>${t('sign')}</div></div>`;
+ <p class="note" style="margin-top:10px">${t('disc')}</p><div style="display:flex;gap:32px;margin-top:34px;flex-wrap:wrap"><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'الطبيب':'Physician'}: ${esc(p.doc)}<br>${S.lang==='ar'?'التوقيع':'Signature'}</div><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'المشرف':'Supervisor'}: ${esc(p.sup)}<br>${(S.lang==='ar'?'التوقيع':'Signature')}</div></div>`;
  $('#shareNote').textContent=t('waNote');$('#fnInit').checked=!!S.fnInit;$('#fnInitL').textContent=S.lang==='ar'?'أحرف أولى فقط في أسماء الملفات':'Initials only in file names';drawQR($('#qrc'),encodeCompact(p),360);}
 $('#rep').addEventListener('input',e=>{if(e.target.id==='rcom'){const p=P();p.comments=e.target.innerText;p.cedit=true;save()}if(e.target.id==='clinicIn'){S.clinic=e.target.value;save();{const h=$('#rep h2');if(h)h.textContent=S.clinic}}});
-function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${dxShow(p,o,S.lang)}\n${t('riskL')}: ${t(RL[o.risk])}\n\n${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
+function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${dxShow(p,o,S.lang)}\n${t('riskL')}: ${riskTxt(p,o,S.lang)}\n\n${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
 function phoneIntl(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d}
 function drawCanvas(){
  const p=P(),o=eff(p),m=o.m,ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=2600;const g=c.getContext('2d');
@@ -18049,7 +18058,7 @@ function drawCanvas(){
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth){g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);if(S.clinic)txt(S.clinic,W-mx,56,'700 30px "Source Serif 4",Georgia,serif','#103F40','right')}else txt(S.clinic||APP,mx,56,'700 34px "Source Serif 4",Georgia,serif','#103F40');
  y=130;g.direction=ar?'rtl':'ltr';g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.textAlign=ar?'right':'left';g.fillText(p.name+(p.sample?' ('+t('sample')+')':''),ar?W-mx:mx,y);
  y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}   ${t('age')}: ${p.age||'—'}   ${deptLine(p,ar)}`,ar?W-mx:mx,y);
- y+=40;g.font='700 22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${t('bop')} ${m.bopP}%   ${t('plq')} ${m.plqP}%   PD≥5: ${m.n5}   ${t('missing')}: ${m.miss}`,ar?W-mx:mx,y);
+ y+=40;g.font='700 22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${ar?'المواضع المسجلة':'Sites charted'} ${m.sites}/${m.possible}   ${t('bop')} ${m.bopP}%   ${t('plq')} ${m.plqP}%   PD≥5: ${m.n5}   ${t('missing')}: ${m.miss}`,ar?W-mx:mx,y);if(!m.complete){y+=28;g.font='700 20px system-ui,sans-serif';g.fillStyle='#b45309';g.fillText(ar?'الشارت غير مكتمل: النسب على المواضع المسجلة فقط.':'Chart incomplete: percentages cover charted sites only.',ar?W-mx:mx,y)}
  y+=30;
  const cw=(W-2*mx-50)/16,x0=mx+50;
  for(const [list,top,bot] of [[UP,0,1],[LO,1,0]]){
@@ -18067,7 +18076,7 @@ function drawCanvas(){
    g.strokeStyle='#dbe5e1';g.beginPath();g.moveTo(mx,y);g.lineTo(W-mx,y);g.stroke();y+=6;}
   y+=10;}
  y+=20;g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='700 26px system-ui,sans-serif';g.fillStyle='#156B58';g.fillText(dxShow(p,o,S.lang),ar?W-mx:mx,y);y+=30;
- g.fillStyle=['#16a34a','#d97706','#dc2626'][o.risk];g.fillRect(ar?W-mx-260:mx,y-8,260,34);txt(`${t('riskL')}: ${t(RL[o.risk])}`,(ar?W-mx-130:mx+130),y+16,'700 18px system-ui,sans-serif','#fff','center');y+=60;
+ {const rt=`${t('riskL')}: ${riskTxt(p,o,S.lang)}`;g.font='700 18px system-ui,sans-serif';const bw=Math.max(260,Math.ceil(g.measureText(rt).width)+30);g.fillStyle=incRisk(p,o)?'#64766f':['#16a34a','#d97706','#dc2626'][o.risk];g.fillRect(ar?W-mx-bw:mx,y-8,bw,34);txt(rt,(ar?W-mx-bw/2:mx+bw/2),y+16,'700 18px system-ui,sans-serif','#fff','center')}y+=60;
  {const ic=icdOf(p,o);if(ic){g.direction='ltr';g.textAlign=ar?'right':'left';g.font='18px system-ui,sans-serif';g.fillStyle='#57605E';g.fillText('ICD-10 '+ic,ar?W-mx:mx,y-26)}}
  wrap(t('msT')+': '+msText(p),'20px system-ui,sans-serif','#14231f',30);y+=12;{const sl=soapLines(p,S.lang);if(sl.length){wrap(sl.join('\n'),'19px system-ui,sans-serif','#14231f',28);y+=10}}wrap(p.comments,'21px system-ui,sans-serif','#14231f',32);y+=14;
  {const ht=hxText(p);if(ht){y+=10;wrap(ht,'19px system-ui,sans-serif','#14231f',28)}}
@@ -18075,7 +18084,7 @@ function drawCanvas(){
  {const qc=document.createElement('canvas');if(drawQR(qc,encodeCompact(p),340)){y+=10;g.drawImage(qc,ar?W-mx-260:mx,y,260,260);g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='18px system-ui,sans-serif';g.fillStyle='#57605E';const cx=ar?W-mx-290:mx+290;g.fillText(t('qrCap'),cx,y+120);y+=280}}
  wrap(t('disc'),'15px system-ui,sans-serif','#64766f',22);y+=50;
  {const w=(W-2*mx-60)/2;g.strokeStyle='#999';g.lineWidth=1;g.fillStyle='#14231f';g.font='18px system-ui,sans-serif';g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';
-  [[ar?'الطبيب':'Physician',p.doc],[ar?'المشرف':'Supervisor',p.sup]].forEach((r,i)=>{const x0=mx+i*(w+60);g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();g.fillText(r[0]+': '+r[1]+'   ('+t('sign')+')',ar?x0+w:x0,y+26)});y+=50}
+  [[ar?'الطبيب':'Physician',p.doc],[ar?'المشرف':'Supervisor',p.sup]].forEach((r,i)=>{const x0=mx+i*(w+60);g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();g.fillText(r[0]+': '+r[1]+'   ('+(ar?'التوقيع':'Signature')+')',ar?x0+w:x0,y+26)});y+=50}
  const out=document.createElement('canvas');out.width=W;out.height=y+10;out.getContext('2d').drawImage(c,0,0);return out;}
 function canvasBlob(){return new Promise(r=>drawCanvas().toBlob(r,'image/png'))}
 $('#rbtns').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.r,p=P();
