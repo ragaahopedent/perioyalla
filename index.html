@@ -17742,8 +17742,8 @@ function renderTeeth(){
  const tile=f=>{const T=p.teeth[f],es=oE(p,f),stt=oSt(p,f);const cl=stt+(T.miss?' ms':'')+(sel===f?' sel':'');const col=T.imp?'#93c5fd':T.miss?'#cbd5e1':'#fff';
   return `<button class="tt ${cl}" data-t="${f}"><svg viewBox="0 0 32 32"><path d="${TOOTH}" fill="${col}" stroke="#57605E" stroke-width="1.5"${T.es?' stroke-dasharray="3 2"':''}/>${es.some(e=>e.cond)?`<circle cx="16" cy="14" r="4" fill="${stt==='finding'||stt==='planned'?'#dc2626':'#2563eb'}"/>`:''}${T.miss&&!es.length?`<path d="M9 9l14 14M23 9L9 23" stroke="#64766f" stroke-width="2"/>`:''}</svg>${lab(f)}${(()=>{const x=toothFacts(p,f);return x&&!T.miss&&x.maxPD!=null?`<i class="pdb ${x.maxPD>=5?'r':x.maxPD==4?'a':''}">${x.maxPD}</i>`:''})()}</button>`};
  const dn=dentOf(p),sug=dentSuggest(p),ar1=S.lang==='ar',has=ageYears(p)!=null;
- const is3=S.tview==='3d'&&glSupported()&&dn==='perm',no3=S.tview==='3d'&&!is3;
- let h=`<div class="card" id="dentCard"><h3>${ar1?'الأسنان':'Dentition'}</h3><div class="act wrapr">${['perm','mixed','prim'].map(d=>`<button data-dent="${d}" class="${dn===d?'on':''}">${dentName(d,ar1)}</button>`).join('')}</div><p class="note">${has?(ar1?`العمر ${ageTxt(p,true)}: المقترح ${dentName(sug,true)}. الطبيب يغيّره.`:`Age ${ageTxt(p,false)}: suggested ${dentName(sug,false)}. The dentist can change it.`):(ar1?'أدخل العمر لاقتراح نوع الأسنان.':'Enter the age to get a suggestion.')} ${ar1?'تغيير النوع لا يحذف أي بيانات.':'Changing it never deletes entries.'}</p>${(p.dconv||p.ddrop)?`<p class="alert caution">${ar1?`تم نقل ${p.dconv} سن لبني من العلامة القديمة إلى الأرقام 51 إلى 85. السن الدائم مُعلَّم غير بازغ وقياساته محفوظة.${p.ddrop?` أُزيلت علامة «لبني» عن ${p.ddrop} سن لا مقابل لبني له. راجعها.`:' راجعها.'}`:`${p.dconv} ${p.dconv>1?'teeth':'tooth'} marked primary in an older file moved to numbers 51 to 85. The permanent tooth is now marked unerupted and its readings are kept.${p.ddrop?` The primary flag was removed from ${p.ddrop} ${p.ddrop>1?'teeth':'tooth'} with no primary number.`:''} Please check.`} <button data-dconv="1">OK</button></p>`:''}${dn==='prim'?`<p class="note">${ar1?'أسنان لبنية: لا يُطبَّق تصنيف اللثة للبالغين. الشارت اللثوي (السبر) للأسنان الدائمة فقط.':'Primary dentition: adult periodontal staging is not applied. The probing chart is for permanent teeth only.'}</p>`:''}</div>`+(no3&&dn==='perm'?`<p class="note">${t('no3d')}</p>`:'')+(S.tview==='3d'&&dn!=='perm'?`<p class="note">${ar1?'العرض ثلاثي الأبعاد للأسنان الدائمة فقط. استخدم العرض ثنائي الأبعاد للأسنان اللبنية.':'The 3D mouth shows permanent teeth only. Use the 2D view for primary teeth.'}</p>`:'')+`<div class="act" style="margin-bottom:8px"><button data-tv="2d" class="${is3?'':'on'}">${t('v2d')}</button><button data-tv="3d" class="${is3?'on':''}">${t('v3d')}</button><button data-pvo="1">${ic('eye')} ${t('pv')}</button></div>`;
+ const is3=S.tview==='3d'&&glSupported()&&dn!=='mixed',no3=S.tview==='3d'&&!is3;
+ let h=`<div class="card" id="dentCard"><h3>${ar1?'الأسنان':'Dentition'}</h3><div class="act wrapr">${['perm','mixed','prim'].map(d=>`<button data-dent="${d}" class="${dn===d?'on':''}">${dentName(d,ar1)}</button>`).join('')}</div><p class="note">${has?(ar1?`العمر ${ageTxt(p,true)}: المقترح ${dentName(sug,true)}. الطبيب يغيّره.`:`Age ${ageTxt(p,false)}: suggested ${dentName(sug,false)}. The dentist can change it.`):(ar1?'أدخل العمر لاقتراح نوع الأسنان.':'Enter the age to get a suggestion.')} ${ar1?'تغيير النوع لا يحذف أي بيانات.':'Changing it never deletes entries.'}</p>${(p.dconv||p.ddrop)?`<p class="alert caution">${ar1?`تم نقل ${p.dconv} سن لبني من العلامة القديمة إلى الأرقام 51 إلى 85. السن الدائم مُعلَّم غير بازغ وقياساته محفوظة.${p.ddrop?` أُزيلت علامة «لبني» عن ${p.ddrop} سن لا مقابل لبني له. راجعها.`:' راجعها.'}`:`${p.dconv} ${p.dconv>1?'teeth':'tooth'} marked primary in an older file moved to numbers 51 to 85. The permanent tooth is now marked unerupted and its readings are kept.${p.ddrop?` The primary flag was removed from ${p.ddrop} ${p.ddrop>1?'teeth':'tooth'} with no primary number.`:''} Please check.`} <button data-dconv="1">OK</button></p>`:''}${dn==='prim'?`<p class="note">${ar1?'أسنان لبنية: لا يُطبَّق تصنيف اللثة للبالغين. الشارت اللثوي (السبر) للأسنان الدائمة فقط.':'Primary dentition: adult periodontal staging is not applied. The probing chart is for permanent teeth only.'}</p>`:''}</div>`+(no3&&dn!=='mixed'?`<p class="note">${t('no3d')}</p>`:'')+(S.tview==='3d'&&dn==='mixed'?`<p class="note">${ar1?'في الأسنان المختلطة العرض ثلاثي الأبعاد غير متاح. استخدم العرض ثنائي الأبعاد.':'The 3D mouth is not available for mixed dentition. Use the 2D view.'}</p>`:'')+(is3&&dn==='prim'?`<p class="note">${ar1?'أسنان لبنية: أشكال تقريبية.':'Primary teeth: approximate shapes, not a scan.'}</p>`:'')+`<div class="act" style="margin-bottom:8px"><button data-tv="2d" class="${is3?'':'on'}">${t('v2d')}</button><button data-tv="3d" class="${is3?'on':''}">${t('v3d')}</button><button data-pvo="1">${ic('eye')} ${t('pv')}</button></div>`;
  if(is3)h+=`<div class="card"><div id="c3slot" style="position:relative;width:100%;height:min(50vh,380px);touch-action:none;border-radius:10px;overflow:hidden;background:radial-gradient(var(--card),var(--tint))"></div>
  <div class="act" style="margin-top:8px;flex-wrap:wrap">${['front','right','left','upperV','lowerV'].map(v=>`<button data-view="${v}">${t(v)}</button>`).join('')}<button data-g="1" class="${S.cam.gums?'':'on'}">${S.cam.gums?t('hideG'):t('showG')}</button><button data-col="1">${S.cam.perio?t('colPerio'):t('colDental')}</button><button data-z="1">＋</button><button data-z="-1">－</button><button data-view="reset">${t('reset')}</button></div>
  ${capHTML(p)}<p class="note">${t('hint3')}</p><p class="note">${t('leg3')}</p></div>`;
@@ -17813,6 +17813,7 @@ $('#teethTab').addEventListener('input',e=>{const p=P(),f=S.odoSel;if(e.target.i
 
 /* ---------- stylised 3D mouth (own renderer, no libraries) ---------- */
 const TW={u:[0,8.5,6.5,7.5,7,6.5,10,9,8.5],l:[0,5,5.5,7,7,7,11,10.5,10]},TD={u:[0,7,6,8,9,9,11,11,10.5],l:[0,6,6,7,8,8,10.5,10.5,10]},TH={u:[0,10.5,9,10,8.5,8.5,7.5,7,7],l:[0,9,9.5,11,8.5,8.5,7.5,7,7]};
+const TWperm=TW,TDperm=TD,THperm=TH;
 /* ---------- 3D mouth (three.js, bundled in this file; models are generated here, original work) ---------- */
 const GL={inited:false,ok:false,cur:{yaw:0,pitch:.1,zoom:1},vel:{y:0,p:0},dirty:true,loop:false,teeth:[],ptrs:new Map()};
 function glSupported(){if(GL.sup!==undefined)return GL.sup;try{const c=document.createElement('canvas');GL.sup=!!(window.THREE3&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){GL.sup=false}return GL.sup}
@@ -17837,16 +17838,18 @@ function toothGeo(kind,w,d,h,rl,dir){const T=THREE3,NT=26,rings=[];
  // make winding outward: test a middle ring vertex at theta=0
  const m=Math.floor(rings.length/2)*NT,nx=g.attributes.normal.array[m*3];if(nx<0){const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}g.index.needsUpdate=true;g.computeVertexNormals()}
  return g}
-function glBuild(){const T=THREE3,grp=new T.Group();GL.group=grp;GL.teeth=[];GL.gums=[];
+const TWp={u:[0,6.5,5.1,6.5,7,8.5],l:[0,4.2,4.1,5,7.7,9.9]},TDp={u:[0,5,4.5,6.5,9,10],l:[0,4,4,5,8.5,9.5]},THp={u:[0,6,5.5,6.5,5.5,5.5],l:[0,5.5,5.5,6.5,5.5,5.5]};
+const gl3Mode=()=>dentOf(P())==='prim'?'prim':'perm';
+function glBuild(mode){mode=mode||'perm';const pr=mode==='prim',TW=pr?TWp:TWperm,TD=pr?TDp:TDperm,TH=pr?THp:THperm;const T=THREE3,grp=new T.Group();GL.group=grp;GL.teeth=[];GL.gums=[];GL.mode=mode;
  const RAD=1.5;
- for(const [list,up] of [[UP,true],[LO,false]]){const k=up?'u':'l',ws=list.map(f=>TW[k][f%10]+.4),sum=ws.reduce((a,b)=>a+b,0);
+ for(const [list,up] of (pr?[[PUP,true],[PLO,false]]:[[UP,true],[LO,false]])){const k=up?'u':'l',ws=list.map(f=>TW[k][f%10]+.4),sum=ws.reduce((a,b)=>a+b,0);
   const A=30,B=up?27:24,pts=[];let acc=0,prev=null;const N=600;
   for(let i=0;i<=N;i++){const t=-RAD+2*RAD*i/N,x=A*Math.sin(t),z=B*Math.cos(t);if(prev)acc+=Math.hypot(x-prev[0],z-prev[1]);pts.push([t,acc]);prev=[x,z]}
   const sc=sum/acc,a=A*sc,b=B*sc,at=s=>{let lo=0;while(lo<N&&pts[lo][1]<s)lo++;return pts[lo][0]};
   const ycerv=up?15:-15,dir=up?-1:1;let cum=0;const cen=t=>[a*Math.sin(t),b*Math.cos(t)],tan=t=>{const x=a*Math.cos(t),z=-b*Math.sin(t),l=Math.hypot(x,z);return[x/l,z/l]},nor=t=>{const x=b*Math.sin(t),z=a*Math.cos(t),l=Math.hypot(x,z);return[x/l,z/l]};
   const bounds=[at(0)],segs=[];
   list.forEach((f,idx)=>{const n=f%10,w=TW[k][n]*1.3,d=TD[k][n]*1.1,h=TH[k][n]*1.15*(n===3?.86:1),rl=Math.min(h*1.4,9);const t=at((cum+ws[idx]/2)*acc/sum);cum+=ws[idx];bounds.push(at(cum*acc/sum));
-   const C=cen(t),Tg=tan(t),Nr=nor(t),geo=toothGeo(toothKind(n),w,d,h,rl,dir),
+   const C=cen(t),Tg=tan(t),Nr=nor(t),geo=toothGeo(pr?(n<=2?'inc':n===3?'can':'mol'):toothKind(n),w,d,h,rl,dir),
     mat=new T.MeshPhysicalMaterial({vertexColors:true,color:0xffffff,roughness:.32,metalness:0,clearcoat:.55,clearcoatRoughness:.25,emissive:0x000000}),
     mesh=new T.Mesh(geo,mat),m4=new T.Matrix4().makeBasis(new T.Vector3(Tg[0],0,Tg[1]),new T.Vector3(0,1,0),new T.Vector3(Nr[0],0,Nr[1]));
    m4.setPosition(C[0],ycerv,C[1]);mesh.applyMatrix4(m4);mesh.userData.f=f;grp.add(mesh);
@@ -17881,7 +17884,7 @@ function glInit(){if(GL.inited)return GL.ok;GL.inited=true;
   const k=new T.DirectionalLight(0xffffff,2.2);k.position.set(40,60,90);sc.add(k);
   const f=new T.DirectionalLight(0xdfeee8,.9);f.position.set(-60,10,50);sc.add(f);
   const rim=new T.DirectionalLight(0xffffff,.6);rim.position.set(0,-40,-60);sc.add(rim);
-  sc.add(glBuild());
+  sc.add(glBuild(gl3Mode()));
   Object.assign(GL,{wrap,cv,ov,r,sc,cam,ray:new T.Raycaster(),ok:true});
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GL.ok=false;GL.inited=false});
   const p=GL.ptrs;let drag=null;
@@ -17957,7 +17960,7 @@ function pvTile(p,f){const T=p.teeth[f],x=toothFacts(p,f);let fill='#f7f5ef';if(
  return `<button class="pvt ${S.odoSel===f?'sel':''} ${T.miss?'ms':''}" data-pt="${f}"><svg viewBox="0 0 32 32"><path d="${TOOTH}" fill="${T.miss?'#e2e8f0':fill}" stroke="#57605E" stroke-width="1.4"/></svg><span>${lab(f)}${T.miss||T.imp||!x||x.maxPD==null?'':x.maxPD>=5?' ✕':x.maxPD==4?' !':' ✓'}</span></button>`}
 function pvRender(){let el=$('#pv');const p=P(),ar=S.lang==='ar',T=t;
  if(!el){el=document.createElement('div');el.id='pv';document.body.appendChild(el)}
- const g3=glSupported()&&S.pvView!=='2d'&&dentOf(p)==='perm';
+ const g3=glSupported()&&S.pvView!=='2d'&&dentOf(p)!=='mixed';
  el.dir=ar?'rtl':'ltr';
  el.innerHTML=`<div class="pvbar"><button class="hb" data-pv="close">✕ ${T('pvBack')}</button><span style="flex:1"></span><button class="hb" data-pv="view">${g3?'2D':'3D'}</button><button class="hb" data-pv="name">${S.pvName===false?T('pvShow'):T('pvHide')}</button><button class="hb" data-pv="lang">${ar?'English':'عربي'}</button></div>
  <div class="pvh">${S.pvName===false?'':esc(p.name||'')}</div>
@@ -17965,7 +17968,7 @@ function pvRender(){let el=$('#pv');const p=P(),ar=S.lang==='ar',T=t;
  <div class="pvleg"><span><i style="background:#86efac"></i>${T('pvOk')}</span><span><i style="background:#fbbf24"></i>${T('pvWatch')}</span><span><i style="background:#f87171"></i>${T('pvCare')}</span></div>
  <div class="pvcap">${S.odoSel?esc(plainTooth(p,S.odoSel,S.lang)):esc(T('pvTap'))}</div>
  <div class="pvsum">${esc(plainSummary(p,S.lang))}</div>`;
- if(g3){const sl=$('#pvslot');if(glInit()){GL.slot=sl;sl.appendChild(GL.wrap);GL.w=0;Object.assign(GL.cur,{yaw:S.cam.yaw,pitch:S.cam.pitch,zoom:S.cam.zoom});draw3d()}}}
+ if(g3){const sl=$('#pvslot');if(glInit()){glRebuild();GL.slot=sl;sl.appendChild(GL.wrap);GL.w=0;Object.assign(GL.cur,{yaw:S.cam.yaw,pitch:S.cam.pitch,zoom:S.cam.zoom});draw3d()}}}
 function pvOpen(){S.pv=true;S.pvPrev=S.cam.perio;S.cam.perio=false;S.cam.up=S.cam.lo=true;S.cam.gums=true;S.cam.yaw=0;S.cam.pitch=.1;S.cam.zoom=1;
  // colour by gum depth for teaching: green / amber / red
  S.cam.perio=true;pvRender()}
@@ -17976,7 +17979,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#pv button');if(
  if(d.pv==='lang'){S.lang=S.lang==='ar'?'en':'ar';save();return pvRender()}
  if(d.pt){S.odoSel=+d.pt;pvRender()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pv)pvClose()});
-function setup3d(){const slot=$('#c3slot');if(!slot||!glInit())return;GL.slot=slot;slot.appendChild(GL.wrap);GL.w=0;Object.assign(GL.cur,{yaw:S.cam.yaw,pitch:S.cam.pitch,zoom:S.cam.zoom});draw3d()}
+function glRebuild(){const m=gl3Mode();if(GL.mode===m||!GL.sc)return;GL.sc.remove(GL.group);GL.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});GL.sc.add(glBuild(m))}
+function setup3d(){const slot=$('#c3slot');if(!slot||!glInit())return;glRebuild();GL.slot=slot;slot.appendChild(GL.wrap);GL.w=0;Object.assign(GL.cur,{yaw:S.cam.yaw,pitch:S.cam.pitch,zoom:S.cam.zoom});draw3d()}
 
 
 /* ---------- history, medicines, interaction checker ---------- */
