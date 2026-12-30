@@ -147,6 +147,7 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
 .pvcap{font-size:21px;line-height:1.35;background:var(--tint);padding:12px 14px;border-radius:12px;min-height:64px}.pvsum{font-size:18px;line-height:1.45;padding:4px 2px 14px}
 @media (max-width:600px){.pvrow{grid-template-columns:repeat(8,minmax(0,1fr))}.pvcap{font-size:19px}}
 @media print{#pv{display:none!important}}
+#pgSel{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.pgRow{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;cursor:pointer;margin:0}.pgRow input{width:24px;height:24px;flex:none;margin:0;padding:0}.pgRow:has(input:checked){background:var(--tint);border-color:#156B58}
 #printArea{display:none}@media print{@page{margin:6mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important}#printArea img{display:block;width:100%;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto}}
 </style>
 </head>
@@ -18027,9 +18028,9 @@ function renderReport(){
  if(!p.cedit&&!p.comments||(!p.cedit&&p.comments!==genComments(p,o,S.lang)))p.comments=genComments(p,o,S.lang);
  let ch='';
  for(const [list,top,bot] of [[UP,0,1],[LO,1,0]]){
-  ch+=`<table class="rc"><tr><th>${S.num}</th>${list.map(f=>`<th>${lab(f)}</th>`).join('')}</tr>`;
+  ch+=`<div style="overflow-x:auto;direction:ltr"><table class="rc"><tr><th>${S.num}</th>${list.map(f=>`<th>${lab(f)}</th>`).join('')}</tr>`;
   for(const sf of [top,bot]){const [a,b]=reportCells(p,list,sf);ch+=`<tr><th>${t(sf?'lingual':'buccal').slice(0,3)} ${t('pd')===TR.en.pd?'PD':'PD'}</th>${a}</tr><tr><th>${t('rec')===TR.en.rec?'REC':'REC'}</th>${b}</tr>`}
-  ch+='</table>';}
+  ch+='</table></div>';}
  const lv=incRisk(p,o)?'':['l0','l1','l2'][o.risk];
  $('#pdfWarn').textContent=S.lang==='ar'?'ملف PDF يحتوي بيانات المريض كاملة بشكل مقروء، ويمكن إعادة فتحه في PerioYalla. احتفظ به بخصوصية.':'The PDF holds the full patient data in readable form and reopens in PerioYalla. Keep it private. The backup file can be password-protected.';
  $('#rbtns').innerHTML=`<button data-r="print">🖨 ${t('print')}</button><button data-r="share" class="wa">📤 ${t('share')}</button><button data-r="wa" class="wa">WhatsApp</button><button data-r="mail" class="alt">✉ ${t('mail')}</button><button data-r="pdf" class="wa">⬇ ${t('pdf')}</button><button data-r="backup" class="alt">💾 ${S.lang==='ar'?'ملف نسخ احتياطي (يفتح في PerioYalla فقط)':'Backup file (opens only in PerioYalla)'}</button><button data-r="dl" class="alt">⬇ ${t('dl')}</button><button data-r="regen" class="alt">↻ ${t('regen')}</button>`;
@@ -18151,7 +18152,7 @@ async function prepare3D(p,sel){S.shot3d=null;if(!sel.includes('teeth')||!glSupp
  S.tab=tab;S.tview=tv;render()}
 function buildPageCanvases(p,sel){const out=[];for(const [k] of PAGES)if(sel.includes(k))out.push(k==='rep'?drawCanvas('full'):k==='chart'?drawCanvas('chart'):drawTabPage(p,k));return out}
 async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'];
- const html=`<div id="pgSel">${PAGES.map(x=>`<label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
+ const html=`<div id="pgSel">${PAGES.map(x=>`<label class="pgRow"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="pgRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
  const r=await ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF always keeps the full case data inside so it reopens, even if you pick only some pages.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
  if(!r)return null;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),all=$('#pgAll')&&$('#pgAll').checked;
  const res=all?PAGES.map(x=>x[0]):sel;if(!res.length){toast(ar?'اختر صفحة واحدة على الأقل':'Pick at least one page');return null}S.pages=res;return res}
