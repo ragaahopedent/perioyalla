@@ -18153,9 +18153,11 @@ async function prepare3D(p,sel){S.shot3d=null;if(!sel.includes('teeth')||!glSupp
 function buildPageCanvases(p,sel){const out=[];for(const [k] of PAGES)if(sel.includes(k))out.push(k==='rep'?drawCanvas('full'):k==='chart'?drawCanvas('chart'):drawTabPage(p,k));return out}
 async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'];
  const html=`<div id="pgSel">${PAGES.map(x=>`<label class="pgRow"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="pgRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
- const r=await ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF always keeps the full case data inside so it reopens, even if you pick only some pages.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
- if(!r)return null;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),all=$('#pgAll')&&$('#pgAll').checked;
- const res=all?PAGES.map(x=>x[0]):sel;if(!res.length){toast(ar?'اختر صفحة واحدة على الأقل':'Pick at least one page');return null}S.pages=res;return res}
+ const pr=ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF always keeps the full case data inside so it reopens, even if you pick only some pages.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
+ {const rows=()=>[...document.querySelectorAll('#pgSel [data-pg]')],all=$('#pgAll'),sync=()=>{all.checked=rows().every(x=>x.checked)};sync();
+  all.onchange=()=>rows().forEach(x=>x.checked=all.checked);rows().forEach(x=>x.onchange=sync)}
+ const r=await pr;if(!r)return null;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg);
+ const res=PAGES.map(x=>x[0]).filter(k=>sel.includes(k));if(!res.length){toast(ar?'اختر صفحة واحدة على الأقل':'Pick at least one page');return null}S.pages=res;return res}
 async function printPages(p){const sel=await pickPages('print');if(!sel)return;await prepare3D(p,sel);const cvs=buildPageCanvases(p,sel).flatMap(a4Slices);
  let el=$('#printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
  el.innerHTML=cvs.map(c=>`<img alt="" src="${c.toDataURL('image/jpeg',0.92)}">`).join('');document.body.classList.add('printing');
