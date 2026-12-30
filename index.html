@@ -147,6 +147,7 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
 .pvcap{font-size:21px;line-height:1.35;background:var(--tint);padding:12px 14px;border-radius:12px;min-height:64px}.pvsum{font-size:18px;line-height:1.45;padding:4px 2px 14px}
 @media (max-width:600px){.pvrow{grid-template-columns:repeat(8,minmax(0,1fr))}.pvcap{font-size:19px}}
 @media print{#pv{display:none!important}}
+#printArea{display:none}@media print{@page{margin:6mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important}#printArea img{display:block;width:100%;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto}}
 </style>
 </head>
 <body>
@@ -17204,7 +17205,7 @@ async function decJson(o,pw){const k=await cryptoKey(pw,unb64(o.salt),'decrypt')
 async function saveBlob(blob,name){let ok=false;try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});ok=true}}catch(err){}
  if(!ok){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast(name+' ✓')}
 const slug=n=>S.fnInit?(String(n||'').split(/\s+/).filter(Boolean).map(w=>Array.from(w)[0]).join('').slice(0,4)||'case')+'_'+String(P().id).slice(-4):(n||'patient').replace(/[^\w\u0600-\u06ff]+/g,'_').slice(0,40);
-async function savePdfFor(p){if(p.id!==S.cur){S.cur=p.id;render()}const cv=drawCanvas();await saveBlob(await makePdf(cv,p),'PerioYalla-'+slug(p.name)+'-'+p.date+'.pdf');S.snap[p.id]=fp(p);save();toast(S.lang==='ar'?'تم حفظ PDF. يحتوي بيانات المريض بشكل مقروء: احتفظ به بخصوصية.':'PDF saved. It holds the patient data in readable form: keep it private.')}
+async function savePdfFor(p,sel){if(p.id!==S.cur){S.cur=p.id;render()}sel=sel||await pickPages('pdf');if(!sel)return;const cvs=buildPageCanvases(p,sel);await saveBlob(await makePdf(cvs,p),'PerioYalla-'+slug(p.name)+'-'+p.date+'.pdf');S.snap[p.id]=fp(p);save();toast(S.lang==='ar'?'تم حفظ PDF. يحتوي بيانات المريض كاملة بشكل مقروء: احتفظ به بخصوصية.':'PDF saved. It holds the full patient data in readable form, even for pages not shown: keep it private.')}
 async function exportData(all){const pw=await ask(t('expT'),t('expM'),{input:true,type:'password'});if(pw===null)return;
  let json=JSON.stringify({app:'PerioYalla',v:1,exported:new Date().toISOString(),patients:all?S.patients:[P()]});
  if(pw)json=await encJson(json,pw);
@@ -18049,7 +18050,7 @@ function renderReport(){
 $('#rep').addEventListener('input',e=>{if(e.target.id==='rcom'){const p=P();p.comments=e.target.innerText;p.cedit=true;save()}if(e.target.id==='clinicIn'){S.clinic=e.target.value;save();{const h=$('#rep h2');if(h)h.textContent=S.clinic}}});
 function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${dxShow(p,o,S.lang)}\n${t('riskL')}: ${riskTxt(p,o,S.lang)}\n\n${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
 function phoneIntl(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d}
-function drawCanvas(){
+function drawCanvas(mode){
  const p=P(),o=eff(p),m=o.m,ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=2600;const g=c.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,2600);let y=60;
  const txt=(s,x,yy,font,col,align)=>{g.font=font;g.fillStyle=col||'#14231f';g.direction='ltr';g.textAlign=align||'left';g.fillText(s,x,yy)};
@@ -18075,12 +18076,14 @@ function drawCanvas(){
     y+=32;}
    g.strokeStyle='#dbe5e1';g.beginPath();g.moveTo(mx,y);g.lineTo(W-mx,y);g.stroke();y+=6;}
   y+=10;}
+ if(mode!=='chart'){
  y+=20;g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='700 26px system-ui,sans-serif';g.fillStyle='#156B58';g.fillText(dxShow(p,o,S.lang),ar?W-mx:mx,y);y+=30;
  {const rt=`${t('riskL')}: ${riskTxt(p,o,S.lang)}`;g.font='700 18px system-ui,sans-serif';const bw=Math.max(260,Math.ceil(g.measureText(rt).width)+30);g.fillStyle=incRisk(p,o)?'#64766f':['#16a34a','#d97706','#dc2626'][o.risk];g.fillRect(ar?W-mx-bw:mx,y-8,bw,34);txt(rt,(ar?W-mx-bw/2:mx+bw/2),y+16,'700 18px system-ui,sans-serif','#fff','center')}y+=60;
  {const ic=icdOf(p,o);if(ic){g.direction='ltr';g.textAlign=ar?'right':'left';g.font='18px system-ui,sans-serif';g.fillStyle='#57605E';g.fillText('ICD-10 '+ic,ar?W-mx:mx,y-26)}}
  wrap(t('msT')+': '+msText(p),'20px system-ui,sans-serif','#14231f',30);y+=12;{const sl=soapLines(p,S.lang);if(sl.length){wrap(sl.join('\n'),'19px system-ui,sans-serif','#14231f',28);y+=10}}wrap(p.comments,'21px system-ui,sans-serif','#14231f',32);y+=14;
  {const ht=hxText(p);if(ht){y+=10;wrap(ht,'19px system-ui,sans-serif','#14231f',28)}}
  {const ol=odoList(p);if(ol.length){y+=10;wrap(t('odo')+':','700 22px system-ui,sans-serif','#14231f',32);wrap(ol.join('; '),'20px system-ui,sans-serif','#14231f',30);y+=10}}
+ }
  {const qc=document.createElement('canvas');if(drawQR(qc,encodeCompact(p),340)){y+=10;g.drawImage(qc,ar?W-mx-260:mx,y,260,260);g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='18px system-ui,sans-serif';g.fillStyle='#57605E';const cx=ar?W-mx-290:mx+290;g.fillText(t('qrCap'),cx,y+120);y+=280}}
  wrap(t('disc'),'15px system-ui,sans-serif','#64766f',22);y+=50;
  {const w=(W-2*mx-60)/2;g.strokeStyle='#999';g.lineWidth=1;g.fillStyle='#14231f';g.font='18px system-ui,sans-serif';g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';
@@ -18088,7 +18091,7 @@ function drawCanvas(){
  const out=document.createElement('canvas');out.width=W;out.height=y+10;out.getContext('2d').drawImage(c,0,0);return out;}
 function canvasBlob(){return new Promise(r=>drawCanvas().toBlob(r,'image/png'))}
 $('#rbtns').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.r,p=P();
- if(a==='print'){try{window.print()}catch(err){}toast('Print: if nothing opens, use the standalone copy or Download PNG')}
+ if(a==='print'){await printPages(p)}
  else if(a==='regen'){p.cedit=false;p.comments='';save();render()}
  else if(a==='wa'){const n=phoneIntl(p.phone);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(summaryText()),'_blank')}
  else if(a==='mail')location.href='mailto:?subject='+encodeURIComponent((S.clinic||APP)+' — '+p.name)+'&body='+encodeURIComponent(summaryText());
@@ -18096,19 +18099,57 @@ $('#rbtns').addEventListener('click',async e=>{const b=e.target.closest('button'
  else{const blob=await canvasBlob(),file=new File([blob],'PerioYalla-'+slug(p.name)+'.png',{type:'image/png'});
   if(a==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:p.name,text:dxShow(p,eff(p),S.lang)})}catch(err){}}
   else{await saveBlob(blob,file.name);if(a==='share')toast('Share sheet not available here: image downloaded')}}});
-async function makePdf(cv,p){
- const W=cv.width,PH=Math.floor(W*841.89/595.28),n=Math.max(1,Math.ceil(cv.height/PH)),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+function a4Slices(cv){const W=cv.width,PH=Math.floor(W*841.89/595.28),n=Math.max(1,Math.ceil(cv.height/PH)),r=[];for(let i=0;i<n;i++){const h=Math.min(PH,cv.height-i*PH),c=document.createElement('canvas');c.width=W;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,i*PH,W,h,0,0,W,h);r.push(c)}return r}
+async function makePdf(cvs,p){
+ cvs=Array.isArray(cvs)?cvs:[cvs];const sl=cvs.flatMap(a4Slices),n=sl.length,enc=new TextEncoder(),parts=[],offs=[];let len=0;
  const push=u=>{parts.push(u);len+=u.length},str=x=>push(enc.encode(x)),begin=id=>{offs[id]=len;str(id+' 0 obj\n')};
  str('%PDF-1.4\n%PERIOYALLA:'+b64(enc.encode(JSON.stringify({app:'PerioYalla',v:1,exported:new Date().toISOString(),patients:[p]})))+'\n');
  begin(1);str('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
  begin(2);str('<< /Type /Pages /Count '+n+' /Kids ['+Array.from({length:n},(_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>\nendobj\n');
- for(let i=0;i<n;i++){const h=Math.min(PH,cv.height-i*PH),c=document.createElement('canvas');c.width=W;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,i*PH,W,h,0,0,W,h);
+ for(let i=0;i<n;i++){const c=sl[i],W=c.width,h=c.height;
   const jpg=unb64(c.toDataURL('image/jpeg',0.92).split(',')[1]),hp=(h*595.28/W).toFixed(2),pg=3+3*i;
   begin(pg);str('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+(pg+2)+' 0 R >> >> /Contents '+(pg+1)+' 0 R >>\nendobj\n');
   const cs='q 595.28 0 0 '+hp+' 0 '+(841.89-hp).toFixed(2)+' cm /Im0 Do Q';begin(pg+1);str('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream\nendobj\n');
   begin(pg+2);str('<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');push(jpg);str('\nendstream\nendobj\n')}
  const N=3+3*n,xo=len;str('xref\n0 '+N+'\n0000000000 65535 f \n');for(let i=1;i<N;i++)str(String(offs[i]).padStart(10,'0')+' 00000 n \n');
  str('trailer\n<< /Size '+N+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
+
+/* ---- pages: choose which tabs to print or save ---- */
+const PAGES=[['hx','History & meds','التاريخ والأدوية'],['chart','Chart','الشارت'],['teeth','Teeth','الأسنان'],['risk','Patient & Risk','المريض والخطورة'],['rep','Report','التقرير']];
+function drawTabPage(p,tab){
+ const o=eff(p),m=o.m,ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=3400;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,W,3400);let y=130;const X=ar?W-mx:mx;
+ const dir=()=>{g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left'};
+ g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);
+ if(LGIMG.complete&&LGIMG.naturalWidth)g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);
+ if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,56)}
+ dir();g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(p.name+(p.sample?' ('+t('sample')+')':''),X,y);
+ y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}   ${t('age')}: ${p.age||'—'}   ${deptLine(p,ar)}`,X,y);
+ y+=30;g.font='700 20px system-ui,sans-serif';g.fillStyle=m.complete?'#64766f':'#b45309';
+ g.fillText((ar?'المواضع المسجلة ':'Sites charted ')+m.sites+'/'+m.possible+(m.complete?'':(ar?' — الشارت غير مكتمل: النسب على المسجل فقط':' — chart incomplete: percentages cover charted sites only')),X,y);
+ y+=50;const pg=PAGES.find(x=>x[0]===tab);g.font='700 30px system-ui,sans-serif';g.fillStyle='#156B58';g.fillText(ar?pg[2]:pg[1],X,y);y+=14;
+ const wrap=(s,font,col,lh)=>{g.font=font;g.fillStyle=col;dir();const maxW=W-2*mx;for(const para of String(s).split('\n')){let line='';for(const w of para.split(' ')){const tl=line?line+' '+w:w;if(g.measureText(tl).width>maxW&&line){y+=lh;g.fillText(line,X,y);line=w}else line=tl}y+=lh;g.fillText(line,X,y)}};
+ const H=(s)=>{y+=26;wrap(s,'700 22px system-ui,sans-serif','#14231f',32)},B=(s)=>{if(s)wrap(s,'20px system-ui,sans-serif','#14231f',30)};
+ if(tab==='hx'){const sl=soapLines(p,S.lang);if(sl.length){H('SOAP');B(sl.join('\n'))}const ht=hxText(p);if(ht){H(ar?'التاريخ والأدوية':'History & medicines');B(ht)}if(!sl.length&&!ht)B(ar?'لا بيانات.':'No entries.')}
+ if(tab==='teeth'){H(t('msT'));B(msText(p));const ol=odoList(p);H(t('odo'));B(ol.length?ol.join('\n'):'—');B(ar?'العرض ثلاثي الأبعاد لا يُطبع.':'The 3D view is not printed.')}
+ if(tab==='risk'){H(ar?'التصنيف':'Classification');B(dxShow(p,o,S.lang));B(t('riskL')+': '+riskTxt(p,o,S.lang));
+  H(t('praT'));B(o.pr.rows.map(r=>t(r.k)+': '+r.v+(incRisk(p,o)?'':' — '+(r.l==null?'–':t(RL[r.l])))).join('\n'));if(incRisk(p,o))B(ar?'مستوى الخطورة غير مقيَّم لأن الشارت غير مكتمل.':'Risk level not assessed because the chart is incomplete.');
+  if(p.comments){H(ar?'تعليقات':'Comments');B(p.comments)}}
+ y+=60;g.strokeStyle='#999';g.lineWidth=1;const w=(W-2*mx-60)/2;g.fillStyle='#14231f';g.font='18px system-ui,sans-serif';dir();
+ [[ar?'الطبيب':'Physician',p.doc],[ar?'المشرف':'Supervisor',p.sup]].forEach((r,i)=>{const x0=mx+i*(w+60);g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke();g.fillText(r[0]+': '+r[1]+'   ('+(ar?'التوقيع':'Signature')+')',ar?x0+w:x0,y+26)});y+=50;
+ wrap(t('disc'),'15px system-ui,sans-serif','#64766f',22);y+=20;
+ const out=document.createElement('canvas');out.width=W;out.height=Math.max(y,1000);out.getContext('2d').drawImage(c,0,0);return out}
+function buildPageCanvases(p,sel){const out=[];for(const [k] of PAGES)if(sel.includes(k))out.push(k==='rep'?drawCanvas('full'):k==='chart'?drawCanvas('chart'):drawTabPage(p,k));return out}
+async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'];
+ const html=`<div id="pgSel">${PAGES.map(x=>`<label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="f" style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
+ const r=await ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF always keeps the full case data inside so it reopens, even if you pick only some pages.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
+ if(!r)return null;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg),all=$('#pgAll')&&$('#pgAll').checked;
+ const res=all?PAGES.map(x=>x[0]):sel;if(!res.length){toast(ar?'اختر صفحة واحدة على الأقل':'Pick at least one page');return null}S.pages=res;return res}
+async function printPages(p){const sel=await pickPages('print');if(!sel)return;const cvs=buildPageCanvases(p,sel).flatMap(a4Slices);
+ let el=$('#printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
+ el.innerHTML=cvs.map(c=>`<img alt="" src="${c.toDataURL('image/jpeg',0.92)}">`).join('');document.body.classList.add('printing');
+ const done=()=>{document.body.classList.remove('printing');el.innerHTML='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ try{await new Promise(r=>setTimeout(r,200));window.print()}catch(err){done();toast('Print blocked here. Use Save PDF, then print the file.')}}
 
 /* ---------- wiring ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
