@@ -35,7 +35,7 @@ main{max-width:1100px;margin:0 auto;padding:10px}
 .stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .stat{flex:1;min-width:70px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
 .stat b{display:block;font-size:18px}.stat span{font-size:11px;color:var(--mut)}
-.voice{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--bg);position:sticky;top:42px;z-index:19;border-bottom:1px solid var(--line)}
+.voice{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--bg);position:sticky;top:var(--th,42px);z-index:19;border-bottom:1px solid var(--line)}
 #wakeBtn{width:44px;height:44px;flex:none;font-size:20px}#wakeBtn.on{background:var(--pri);color:#fff}
 #wakeBadge{padding:5px 12px;font-size:13px;background:#e8f6ee;border-bottom:1px solid #b6e3c9}#wakeBadge.awake{background:#fee2e2;border-color:#fca5a5;font-weight:700}
 @media print{.voice,#wakeBadge{display:none!important}}
@@ -111,8 +111,8 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
 .cr2{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut)}.cr-undo{margin-inline-start:auto;border:0;background:#e2e8f0;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:700;min-height:44px}
 .keys button{min-height:46px;font-size:19px}.act button{min-height:44px}
 .cfonly{display:none!important}
-@media(max-width:700px){.cfonly{display:flex!important}body.cf header,body.cf .pbar,body.cf #unsaved,body.cf .stats{display:none}body.cf .cwrap{max-height:calc(100vh - 400px)}.keys button{min-height:42px}body:not(.cf) .cwrap{max-height:max(260px,calc(100vh - 560px))}.stats{margin-bottom:4px}.stat{padding:2px 4px;min-width:60px}.stat b{font-size:15px}.stat span{font-size:10px}}
-@media(min-width:900px){.cwrap{max-height:max(300px,calc(100vh - 400px))}table.ct{font-size:12px}.ct td{min-width:34px;width:34px}.keys button{padding:7px 0}}
+@media(max-width:700px){.cfonly{display:flex!important}body.cf header,body.cf .pbar,body.cf #unsaved,body.cf .stats{display:none}.keys button{min-height:42px}.stats{margin-bottom:4px}.stat{padding:2px 4px;min-width:60px}.stat b{font-size:15px}.stat span{font-size:10px}}
+@media(min-width:900px){#chartTab{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:14px;align-items:start}#chartTab>*{grid-column:1}#chartTab>.pad{grid-column:2;grid-row:1 / span 5;position:sticky;top:calc(var(--th,42px) + 70px);margin:0;border:1px solid var(--line);border-radius:12px}.keys{grid-template-columns:repeat(4,1fr)}table.ct{font-size:12px}.ct td{min-width:34px;width:34px}.keys button{padding:7px 0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.chipb{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;transition:transform .12s}.chipb.on{background:var(--tint);border-color:var(--pri2);color:var(--deep)}.chipb:active{transform:scale(.94)}
 .addrow{display:flex;gap:6px;margin-top:6px}.addrow input,.addrow select{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.sg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .alert{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.alert.avoid{background:#fee2e2;border:1px solid #fca5a5}.alert.caution{background:#fef3c7;border:1px solid #fcd34d}.alert.ok{background:#e8f6ee;border:1px solid #b6e3c9}
@@ -17423,11 +17423,11 @@ function renderChart(){
  // chart
  const R_TOP=['plq','bop','sup','furc','cal','rec',...(p.prev?['prv']:[]),'pd'],R_BOT=['pd',...(p.prev?['prv']:[]),'rec','cal','furc','sup','bop','plq'];
  const rn={prv:t('prv'),plq:t('plq'),bop:t('bop'),sup:t('sup'),furc:t('furc'),cal:t('cal'),rec:t('rec'),pd:t('pd')};
- const tcl=(f,list)=>'tp'+(list.indexOf(f)%2)+((f===21||f===31)?' mid':'')+(cur.t===f?' tact':'');
+ const mm=f=>(f===21||f===31)?' mid':'',tcl=(f,list)=>'tp'+(list.indexOf(f)%2)+(cur.t===f?' tact':'');
  function row(kind,sf,list){let h=`<tr><th>${rn[kind]}</th>`;
   for(const f of list){const T=p.teeth[f],tc=tcl(f,list);
-   if(T.miss){h+=kind==='furc'?`<td colspan="3" class="x k0 ${tc}"></td>`:`<td class="x k0 ${tc}"></td><td class="x ${tc}"></td><td class="x ${tc}"></td>`;continue}
-   if(kind==='furc'){h+=`<td colspan="3" class="k0 ${tc}" data-k="furc" data-t="${f}" data-s="${sf}">${T.furc[sf]||'·'}</td>`;continue}
+   if(T.miss){h+=kind==='furc'?`<td colspan="3" class="x k0${mm(f)} ${tc}"></td>`:`<td class="x k0${mm(f)} ${tc}"></td><td class="x ${tc}"></td><td class="x ${tc}"></td>`;continue}
+   if(kind==='furc'){h+=`<td colspan="3" class="k0${mm(f)} ${tc}" data-k="furc" data-t="${f}" data-s="${sf}">${T.furc[sf]||'·'}</td>`;continue}
    for(let k=0;k<3;k++){const pd=T.pd[sf][k],rc=T.rec[sf][k];let c='',v='',cl='';
     const iscur=cur.t===f&&cur.sf===sf&&cur.k===k,islast=ls.t===f&&ls.sf===sf&&ls.k===k;
     if(kind==='prv'){const q=p.prev.teeth[f].pd[sf][k];v=q==null?'':q;cl='cl'}
@@ -17436,18 +17436,18 @@ function renderChart(){
     else if(kind==='cal'){v=pd==null?'':pd+(rc||0);cl='cl'}
     else{v=T[kind][sf][k]?`<i class="dot d-${kind}"></i>`:''}
     const hl=(cur.sf===sf&&cur.t===f&&cur.k===k)?((kind===(S.mode==='PD'?'pd':'rec'))?'cur':'colcur'):'';
-    h+=`<td class="${cl} ${hl} ${tc} ${k===0?'k0':''} ${islast&&(kind==='pd'||kind==='rec')?'last':''}" data-k="${kind}" data-t="${f}" data-s="${sf}" data-i="${k}">${v}</td>`}}
+    h+=`<td class="${cl} ${hl} ${tc} ${k===0?'k0'+mm(f):''} ${islast&&(kind==='pd'||kind==='rec')?'last':''}" data-k="${kind}" data-t="${f}" data-s="${sf}" data-i="${k}">${v}</td>`}}
   return h+'</tr>'}
  function toothRow(list){let h=`<tr><th>${S.num==='FDI'?'FDI':'#'}</th>`;
-  for(const f of list){const T=p.teeth[f];h+=`<td colspan="3" class="tn k0 ${tcl(f,list)} ${T.miss?'ms':T.imp?'im':''} ${cur.t===f?'sel':''}" data-k="tooth" data-t="${f}">${lab(f)}</td>`}
+  for(const f of list){const T=p.teeth[f];h+=`<td colspan="3" class="tn k0${mm(f)} ${tcl(f,list)} ${T.miss?'ms':T.imp?'im':''} ${cur.t===f?'sel':''}" data-k="tooth" data-t="${f}">${lab(f)}</td>`}
   h+=`</tr><tr><th>${t('mob')}</th>`;
-  for(const f of list){const T=p.teeth[f];h+=T.miss?`<td colspan="3" class="x k0 ${tcl(f,list)}"></td>`:`<td colspan="3" class="k0 ${tcl(f,list)}" data-k="mob" data-t="${f}">${T.mob||'·'}</td>`}
+  for(const f of list){const T=p.teeth[f];h+=T.miss?`<td colspan="3" class="x k0${mm(f)} ${tcl(f,list)}"></td>`:`<td colspan="3" class="k0${mm(f)} ${tcl(f,list)}" data-k="mob" data-t="${f}">${T.mob||'·'}</td>`}
   return h+'</tr>'}
  let html='';
  for(const [list,top,bot,name] of [[UP,0,1,'upper'],[LO,1,0,'lower']]){
   const nm=sf=>t(sf?'lingual':'buccal');
   html+=`<div class="arch">${t(name)}</div><table class="ct">`;
-  html+=`<tr class="hd"><th style="color:#2a7f69">${nm(top)}</th>`+list.map(f=>{const T=p.teeth[f];return `<td colspan="3" class="tn k0 ${tcl(f,list)} ${T.miss?'ms':T.imp?'im':''} ${cur.t===f?'sel':''}" data-k="tooth" data-t="${f}">${lab(f)}</td>`}).join('')+`</tr>`;
+  html+=`<tr class="hd"><th style="color:#2a7f69">${nm(top)}</th>`+list.map(f=>{const T=p.teeth[f];return `<td colspan="3" class="tn k0${mm(f)} ${tcl(f,list)} ${T.miss?'ms':T.imp?'im':''} ${cur.t===f?'sel':''}" data-k="tooth" data-t="${f}">${lab(f)}</td>`}).join('')+`</tr>`;
   R_TOP.forEach(r=>html+=row(r,top,list));html+=toothRow(list);
   html+=`<tr><th style="color:#2a7f69">${nm(bot)}</th><td colspan="48"></td></tr>`;
   R_BOT.forEach(r=>html+=row(r,bot,list));html+='</table>';}
@@ -17457,19 +17457,31 @@ function renderChart(){
   const surf=cur.sf?(cur.t<30?(ar?'حنكي':'Palatal'):(ar?'لساني':'Lingual')):(ar?'شفوي/دهليزي':'Buccal'),lt=P().teeth[ls.t],lv=S.mode==='PD'?lt.pd[ls.sf][ls.k]:lt.rec[ls.sf][ls.k];
   $('#curRead').innerHTML=`<div class="cr1"><b>${lab(cur.t)}</b><span>${surf} · ${sites[cur.k]}</span><em>${S.mode==='PD'?t('pd'):t('rec')}</em><small>${ar?'آخر':'Last'} ${lab(ls.t)}: ${lv==null?'—':lv}</small><button data-a="undo" class="cr-undo">↶ ${ar?'تراجع':'Undo'}</button></div>`}
  // keys + actions
- $('#keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<button data-v="${v}" class="${v==0?'':v<=3?'g':v==4?'a':'r'}">${v}</button>`).join('')+`<button data-v="-1" style="background:#e9d5ff">±</button>`+`<button data-a="undo" style="background:#e2e8f0">↶</button>`;
+ $('#keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<button data-v="${v}" class="${v==0?'':v<=3?'g':v==4?'a':'r'}">${v}</button>`).join('')+`<button data-v="-1" style="background:#e9d5ff">±</button>`+`<button data-a="nextt" style="background:#e2e8f0" aria-label="next tooth">⏭</button>`;
  const tl=p.teeth[ls.t];
  $('#acts').innerHTML=[['mode',S.mode,S.mode==='PD'?'on':''],['newv','⟲ '+t('newv'),''],['read','🔊 '+t('read'),S.readback?'on':''],['bop',t('bop'),''],['plq',t('plq'),''],['sup',t('sup'),''],['furc',t('furc')+' '+(tl.furc[ls.sf]||''),tl.furc[ls.sf]?'on':''],['mob',t('mob')+' '+(tl.mob||''),tl.mob?'on':''],['miss',t('miss'),tl.miss?'on':''],['imp',t('imp'),tl.imp?'on':''],['back','◀',''],['next','▶','']]
   .map(([a,l,c])=>`<button data-a="${a}" class="${c}">${a==='mode'?(S.mode==='PD'?t('pd'):t('rec'))+' ⇄':l}</button>`).join('');
- const cw=$('#cwrap'),el=cw.querySelector('td.cur');
- if(el){const a=cw.getBoundingClientRect(),b=el.getBoundingClientRect();
-  if(b.left<a.left+80||b.right>a.right-20)cw.scrollLeft+=b.left-a.left-a.width/2;
-  if(b.top<a.top+10||b.bottom>a.bottom-10)cw.scrollTop+=b.top-a.top-a.height/2;}
+ requestAnimationFrame(fitChart);
 }
+const wide=()=>matchMedia('(min-width:900px)').matches;
+function stickyBottom(){let b=0;for(const e of [document.querySelector('.tabs'),document.querySelector('.voice')]){if(e&&e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom)}return b}
+function fitChart(){if(S.tab!=='chart')return;const w=$('#cwrap'),pad=document.querySelector('.pad');if(!w||!pad)return;
+ document.documentElement.style.setProperty('--th',document.querySelector('.tabs').offsetHeight+'px');
+ const sb=stickyBottom(),padH=wide()?0:pad.offsetHeight,avail=innerHeight-sb-padH-14;
+ w.style.maxHeight=Math.max(200,avail)+'px';
+ // bring the chart window into view above the keypad
+ let r=w.getBoundingClientRect(),lim=innerHeight-padH-6;
+ if(r.bottom>lim||r.top<sb){scrollBy(0,r.top-sb-4);r=w.getBoundingClientRect()}
+ // scroll inside the chart so the active PD/REC row and tooth column are visible
+ const el=w.querySelector('td.cur');if(!el)return;const hd=w.querySelector('tr.hd'),hh=hd?hd.getBoundingClientRect().height:0,wr=w.getBoundingClientRect(),er=el.getBoundingClientRect();
+ const lab0=w.querySelector('th')?w.querySelector('th').getBoundingClientRect().width:60;
+ if(er.top<wr.top+hh+6||er.bottom>wr.bottom-6)w.scrollTop+=er.top-wr.top-hh-(wr.height-hh)/2+er.height/2;
+ if(er.left<wr.left+lab0+6||er.right>wr.right-6)w.scrollLeft+=er.left-wr.left-wr.width/2+er.width/2}
+addEventListener('resize',()=>{fitChart()});
 let negNext=false;
 $('#curRead').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a==='undo')undo()});
 $('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.a==='undo')return undo();
+ if(b.dataset.a==='undo')return undo();if(b.dataset.a==='nextt'){const sl=SLOTS[S.cursor];let i=S.cursor+1;while(i<SLOTS.length&&(SLOTS[i].t===sl.t||P().teeth[SLOTS[i].t].miss))i++;if(i>=SLOTS.length)i=S.cursor;S.cursor=Math.min(i,SLOTS.length-1);S.last=S.cursor;return render()}
  const v=+b.dataset.v;if(v===-1){negNext=!negNext;b.style.outline=negNext?'3px solid #7c3aed':'';return}
  enter(negNext?-v:v);negNext=false});
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
