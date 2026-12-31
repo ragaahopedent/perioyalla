@@ -207,9 +207,11 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
  <div class="btns noprint" id="rbtns"></div>
  <p class="note noprint" id="pdfWarn"></p>
  <div id="rep"></div>
+ <div id="rcl" class="card noprint"></div>
  <p class="note noprint" id="shareNote"></p>
  <label class="note noprint"><input type="checkbox" id="fnInit"> <span id="fnInitL"></span></label>
 </section>
+<div id="gn" class="noprint"></div>
 </main>
 <div class="toast" id="toast"></div>
 <div id="dlg" class="hide" style="position:fixed;inset:0;background:#103f4066;z-index:60;display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(94vw,460px);max-height:90vh;overflow:auto;margin:0"><h3 id="dT"></h3><p id="dM" class="note"></p><div id="dH"></div><input id="dI" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px"><div class="btns" style="margin:0"><button id="dOk"></button><button id="dNo" class="alt"></button></div></div></div>
@@ -17121,7 +17123,7 @@ function samples(){return [sampleP('منى أحمد (عينة)',7,1.2,{age:46,se
 function load(){
  const set=sget('localStorage','rc_set')||sget('localStorage','rc1')||{};
  try{localStorage.removeItem('rc1')}catch(e){}
- Object.assign(S,{rxFav:Array.isArray(set.rxFav)?set.rxFav.filter(x=>typeof x==='string').map(x=>x.slice(0,80)).slice(0,30):[],lang:set.lang||'en',num:set.num||'FDI',clinic:set.clinic||'',voiceOk:!!set.voiceOk,fnInit:!!set.fnInit,def:(set.def&&typeof set.def==='object')?{place:cStr(set.def.place,12),uni:cStr(set.def.uni,20),placeName:cStr(set.def.placeName,80),doc:cStr(set.def.doc,80),sup:cStr(set.def.sup,80)}:{},readback:!!set.readback});
+ Object.assign(S,{lic:typeof set.lic==='string'?set.lic.slice(0,60):'',rxFav:Array.isArray(set.rxFav)?set.rxFav.filter(x=>typeof x==='string').map(x=>x.slice(0,80)).slice(0,30):[],lang:set.lang||'en',num:set.num||'FDI',clinic:set.clinic||'',voiceOk:!!set.voiceOk,fnInit:!!set.fnInit,def:(set.def&&typeof set.def==='object')?{place:cStr(set.def.place,12),uni:cStr(set.def.uni,20),placeName:cStr(set.def.placeName,80),doc:cStr(set.def.doc,80),sup:cStr(set.def.sup,80)}:{},readback:!!set.readback});
  const ses=sget('sessionStorage','rc_sess');
  if(ses&&Array.isArray(ses.patients)&&ses.patients.length){const cl=ses.patients.map(x=>{try{return cleanPatient(x)}catch(e){return null}}).filter(Boolean);if(cl.length){S.patients=cl;S.cur=cl.some(x=>x.id===ses.cur)?ses.cur:cl[0].id;S.snap={};cl.forEach(x=>{const o=ses.snap&&ses.snap[x.id];if(typeof o==='string'){try{S.snap[x.id]=fp(cleanPatient(JSON.parse(o))||x)}catch(e){}}})}}
  S.patients.forEach(p=>{p.odo=p.odo||{};p.icd=p.icd||'auto';if(p.prev===undefined)p.prev=null});
@@ -17189,7 +17191,7 @@ const ICP={"mic": "<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"/><
 const STS=['existing','finding','planned','completed'];
 const SURFN={M:['Mesial','أنسي'],O:['Occlusal','إطباقي'],D:['Distal','وحشي'],B:['Buccal','شدقي'],L:['Lingual or palatal','لساني أو حنكي'],I:['Incisal','قاطع']};const SURFS='MODBLI';const cSurf=v=>{v=String(v||'').toUpperCase();return [...new Set([...v])].filter(c=>SURFS.includes(c)).join('')};
 
-function save(){sset('localStorage','rc_set',{rxFav:S.rxFav,def:S.def,fnInit:S.fnInit,lang:S.lang,num:S.num,clinic:S.clinic,voiceOk:S.voiceOk,readback:S.readback});sset('sessionStorage','rc_sess',{cur:S.cur,patients:S.patients,snap:S.snap});banner()}
+function save(){sset('localStorage','rc_set',{lic:S.lic,rxFav:S.rxFav,def:S.def,fnInit:S.fnInit,lang:S.lang,num:S.num,clinic:S.clinic,voiceOk:S.voiceOk,readback:S.readback});sset('sessionStorage','rc_sess',{cur:S.cur,patients:S.patients,snap:S.snap});banner()}
 function banner(){const d=dirtyList().filter(p=>p.sample?false:true);const el=$('#unsaved');if(!el)return;el.classList.toggle('hide',!d.length);if(d.length){$('#uTxt').textContent=t('unsaved')+' '+d.map(p=>p.name||'—').join(', ');$('#uBtn').textContent=t('saveNow')}}
 addEventListener('beforeunload',e=>{if(dirtyList().some(p=>!p.sample)){e.preventDefault();e.returnValue=''}});
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
@@ -17408,7 +17410,7 @@ function smartApply(items){const p=P(),pid=p.id,snapJ=()=>JSON.stringify({hx:p.h
  const ap=j=>{const q=S.patients.find(x=>x.id===pid);if(!q)return;const d=JSON.parse(j);Object.assign(q,{hx:d.hx,xr:d.xr,pop:d.pop,odo:d.odo,teeth:d.teeth,age:d.age,ageM:d.ageM,dob:d.dob,sex:d.sex,rx:d.rx});save();render()};
  if(a!==b){ulog({k:'smart',label:S.lang==='ar'?'ملء من الوصف':'fill from description',undo(){ap(b)},redo(){ap(a)}});save();render()}return a!==b}
 function snCardHTML(p){const ar=S.lang==='ar',pv=S.snPrev;return `<div class="card" id="snCard"><h3>${ar?'صف الحالة':'Describe the case'}</h3><p class="note">${ar?'اكتب أو املأ بالصوت. مثال: «سن 36 اتخلع جراحي بغرز، يحتاج طقم جزئي، ورم بسيط». يقرأ التطبيق النص على الجهاز فقط، ثم يقترح تعبئة. أنت تقبل أو ترفض.':'Type or dictate. Example: "tooth 36 extracted surgically with stitches, needs removable partial denture, mild swelling". The app reads the text on this device only, then proposes fills. You accept or reject.'}</p>
- <textarea id="snIn" rows="3" dir="auto" maxlength="1500" placeholder="${ar?'صف الحالة هنا…':'Describe the case here…'}">${esc(p.sn||'')}</textarea><div class="act" style="margin-top:6px"><button data-sn="read" class="on">${ar?'اقرأ الوصف':'Read the description'}</button></div>
+ <textarea id="snIn" rows="3" dir="auto" maxlength="1500" placeholder="${ar?'صف الحالة هنا…':'Describe the case here…'}">${esc(p.sn||'')}</textarea><div class="act wrapr" style="margin-top:6px">${(typeof SNTPL!=='undefined'?SNTPL:[]).map((x,i)=>`<button class="sb" data-sntpl="${i}">${esc(ar?x[1]:x[0])}</button>`).join('')}</div><div class="act" style="margin-top:6px"><button data-sn="read" class="on">${ar?'اقرأ الوصف':'Read the description'}</button></div>
  ${pv?(pv.items.length?`<div class="snlist">${pv.items.map((it,i)=>`<label class="rkc sn ${it.info?'info':''}"><input type="checkbox" data-snc="${i}" ${it.info?'disabled':it.on?'checked':''}> <span>${esc(it.label)}</span>${it.src?` <small>«${esc(it.src)}»</small>`:''}</label>`).join('')}</div><div class="act"><button data-sn="apply" class="on">${ar?'طبّق المحدد':'Apply selected'}</button><button data-sn="clear">${ar?'إغلاق':'Close'}</button></div><p class="note">${ar?'لا يُكتب شيء قبل أن تضغط تطبيق. لا يُغيَّر حقل مملوء. لا جرعات. التراجع متاح.':'Nothing is written until you press Apply. Filled fields are never overwritten. No doses. Undo works.'}</p>`:`<p class="note">${ar?'لم أجد شيئًا أقدر على تعبئته. جرّب أرقام الأسنان والكلمات مثل خلع أو طقم أو ورم.':'Nothing found that I can fill. Try tooth numbers with words such as extracted, denture or swelling.'}</p>`):''}</div>`}
 
 /* ---------- aftercare sheets: own wording from public patient information (see AFT_SRC). A dentist must approve before use. ---------- */
@@ -17456,7 +17458,7 @@ function aftHTML(p){const ar=S.lang==='ar',sel=aftSel(p),auto=aftAuto(p);return 
  <p class="note">${ar?'★ مقترح من السجل. الصفحة تحمل اسم العيادة والتواريخ، بدون جرعات. النص من إرشادات عامة للمرضى، ويجب أن يعتمده الطبيب قبل الاستخدام.':'★ suggested from the record. The sheet carries the clinic, dates and no doses. The wording follows public patient information and a dentist must approve it before use.'}</p></div>`}
 function drawAfterPage(p){const ar=S.lang==='ar',L=ar?'ar':'en',W=1240,mx=40,sel=aftSel(p),c=document.createElement('canvas');c.width=W;c.height=6000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,6000);let y=130;const X=ar?W-mx:mx;const dir=()=>{g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left'};
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth)g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);
- if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,56)}
+ drawClinic(g,W,mx)
  const PH=Math.floor(W*841.89/595.28),brk=(yy,lh)=>{const top=yy-lh*0.85,bot=yy+10;return Math.floor(top/PH)!==Math.floor(bot/PH)?Math.floor(bot/PH)*PH+50+lh*0.85:yy};
  const wrap=(s,font,col,lh,ind)=>{g.font=font;g.fillStyle=col;dir();const maxW=W-2*mx-(ind||0),xx=ar?X-(ind||0):X+(ind||0);for(const para of String(s).split('\n')){let line='';for(const w of para.split(' ')){const tl=line?line+' '+w:w;if(g.measureText(tl).width>maxW&&line){y+=lh;y=brk(y,lh);g.fillText(line,xx,y);line=w}else line=tl}y+=lh;y=brk(y,lh);g.fillText(line,xx,y)}};
  dir();g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText((ar?'تعليمات ما بعد العلاج':'Aftercare')+(p.name&&p.name!=='Patient'?' — '+p.name:''),X,y);y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}${p.doc?'   '+(ar?'الطبيب: ':'Dentist: ')+p.doc:''}`,X,y);y+=10;
@@ -17491,7 +17493,7 @@ function rxHTML(p){const ar=S.lang==='ar',rows=p.rxl||[],al=rows.length?rxlAlert
  <p class="note">${ar?'الـPDF والصورة للروشتة وحدها: لا تحمل بيانات المريض الأخرى. تُحفظ على جهازك.':'The PDF and image hold the prescription only, not the other patient data. They save to your device.'}</p></div>`}
 function drawRxPage(p){const ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=3000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,3000);let y=130;const X=ar?W-mx:mx;const dir=()=>{g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left'};
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth)g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);
- if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,56)}
+ drawClinic(g,W,mx)
  const wrap=(s,font,col,lh,ind)=>{g.font=font;g.fillStyle=col;dir();const maxW=W-2*mx-(ind||0),xx=ar?X-(ind||0):X+(ind||0);for(const para of String(s).split('\n')){let line='';for(const w of para.split(' ')){const tl=line?line+' '+w:w;if(g.measureText(tl).width>maxW&&line){y+=lh;g.fillText(line,xx,y);line=w}else line=tl}y+=lh;g.fillText(line,xx,y)}};
  dir();g.font='700 32px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(ar?'روشتة':'Prescription',X,y);y+=40;
  g.font='22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${ar?'المريض: ':'Patient: '}${p.name&&p.name!=='Patient'?p.name:'__________________'}    ${t('age')}: ${ageTxt(p,ar)}    ${t('date')}: ${p.date}`,X,y);y+=34;
@@ -17536,7 +17538,7 @@ function feeHTML(p){const ar=S.lang==='ar',rows=p.fee||[];return `<div class="ca
  <div class="act"><button data-feeb="print">${ic('print')} ${ar?'طباعة':'Print'}</button><button data-feeb="pdf">${ic('save')} PDF</button><button data-feeb="share">${ic('share')} ${ar?'مشاركة كصورة':'Share as image'}</button></div></div>`}
 function drawQuotePage(p){const ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=4000;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,4000);let y=130;const X=ar?W-mx:mx,XR=ar?mx:W-mx;const dir=()=>{g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left'};
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth)g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);
- if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,56)}
+ drawClinic(g,W,mx)
  dir();g.font='700 32px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(ar?'خطة العلاج والتكلفة':'Treatment plan and fees',X,y);y+=38;g.font='22px system-ui,sans-serif';g.fillText(`${ar?'المريض: ':'Patient: '}${p.name&&p.name!=='Patient'?p.name:'__________________'}    ${t('date')}: ${p.date}${p.doc?'    '+(ar?'الطبيب: ':'Dentist: ')+p.doc:''}`,X,y);y+=40;
  const rows=(p.fee||[]).filter(r=>r.d||r.f),phs=[...new Set(rows.map(r=>r.ph))].sort((a,b)=>a-b);
  const num=(txt,x0,yy,bold)=>{g.direction='ltr';g.textAlign=ar?'left':'right';g.font=(bold?'700 ':'')+'22px system-ui,sans-serif';g.fillText(txt,x0,yy)};
@@ -18694,7 +18696,7 @@ function renderReport(){
  const lv=incRisk(p,o)?'':['l0','l1','l2'][o.risk];
  $('#pdfWarn').textContent=S.lang==='ar'?'ملف PDF يحتوي بيانات المريض كاملة بشكل مقروء، ويمكن إعادة فتحه في PerioYalla. احتفظ به بخصوصية.':'The PDF holds the full patient data in readable form and reopens in PerioYalla. Keep it private. The backup file can be password-protected.';
  $('#rbtns').innerHTML=`<button data-r="print">${ic('print')} ${t('print')}</button><button data-r="share" class="wa">${ic('share')} ${t('share')}</button><button data-r="wa" class="wa">WhatsApp</button><button data-r="mail" class="alt">${ic('mail')} ${t('mail')}</button><button data-r="pdf" class="wa">${ic('down')} ${t('pdf')}</button><button data-r="backup" class="alt">${ic('save')} ${S.lang==='ar'?'ملف نسخ احتياطي (يفتح في PerioYalla فقط)':'Backup file (opens only in PerioYalla)'}</button><button data-r="dl" class="alt">${ic('down')} ${t('dl')}</button><button data-r="regen" class="alt">↻ ${t('regen')}</button>`;
- $('#rep').innerHTML=`<label class="f noprint" style="margin-bottom:8px">${t('clinic')}<input id="clinicIn" value="${esc(S.clinic)}"></label>
+ $('#rep').innerHTML=`<label class="f noprint" style="margin-bottom:8px">${t('clinic')}<input id="clinicIn" value="${esc(S.clinic)}"></label><label class="f noprint" style="margin-bottom:8px">${S.lang==='ar'?'رقم الترخيص / العنوان (يظهر في الروشتة والخطة)':'Licence no. / address line (shows on prescription and plan)'}<input id="licIn" maxlength="60" value="${esc(S.lic||'')}"></label>
  <img class="rlogo" src="${LG_L}" alt="PerioYalla">${S.clinic?`<h2>${esc(S.clinic)}</h2>`:''}
  <div class="meta"><b>${esc(p.name||'—')}</b><span>${t('age')}: ${esc(ageTxt(p,S.lang==='ar'))}</span><span>${t('date')}: ${esc(p.date)}</span><span>${esc(deptLine(p,S.lang==='ar'))}</span>${p.sample?`<span style="color:#dc2626">(${t('sample')})</span>`:''}</div>
  <div class="meta"><span style="${m.complete?'':'color:#b45309;font-weight:700'}">${S.lang==='ar'?'المواضع المسجلة':'Sites charted'}: <b>${m.sites}/${m.possible}</b>${m.complete?'':(S.lang==='ar'?' (غير مكتمل، النسب على المسجل فقط)':' (incomplete, percentages cover charted sites only)')}</span><span>${t('bop')} <b>${m.bopP}%</b></span><span>${t('plq')} <b>${m.plqP}%</b></span><span>PD≥5: <b>${m.n5}</b></span><span>${t('missing')}: <b>${m.miss}</b></span></div>
@@ -18710,7 +18712,7 @@ function renderReport(){
  <div class="qrbox"><canvas id="qrc"></canvas><p class="note">${t('qrCap')}</p></div>
  <p class="note" style="margin-top:10px">${t('disc')}</p><div style="display:flex;gap:32px;margin-top:34px;flex-wrap:wrap"><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'الطبيب':'Physician'}: ${esc(p.doc)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${S.lang==='ar'?'التوقيع':'Signature'}</div><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'المشرف':'Supervisor'}: ${esc(p.sup)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${(S.lang==='ar'?'التوقيع':'Signature')}</div></div>`;
  $('#shareNote').textContent=t('waNote');$('#fnInit').checked=!!S.fnInit;$('#fnInitL').textContent=S.lang==='ar'?'أحرف أولى فقط في أسماء الملفات':'Initials only in file names';drawQR($('#qrc'),encodeCompact(p),360);}
-$('#rep').addEventListener('input',e=>{if(e.target.id==='rcom'){const p=P();p.comments=e.target.innerText;p.cedit=true;save()}if(e.target.id==='clinicIn'){S.clinic=e.target.value;save();{const h=$('#rep h2');if(h)h.textContent=S.clinic}}});
+$('#rep').addEventListener('input',e=>{if(e.target.id==='rcom'){const p=P();p.comments=e.target.innerText;p.cedit=true;save()}if(e.target.id==='licIn'){S.lic=e.target.value.slice(0,60);save();return}if(e.target.id==='clinicIn'){S.clinic=e.target.value;save();{const h=$('#rep h2');if(h)h.textContent=S.clinic}}});
 function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${dxShow(p,o,S.lang)}\n${t('riskL')}: ${riskTxt(p,o,S.lang)}\n\n${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
 function phoneIntl(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d}
 function drawCanvas(mode){
@@ -18719,7 +18721,7 @@ function drawCanvas(mode){
  const txt=(s,x,yy,font,col,align)=>{g.font=font;g.fillStyle=col||'#14231f';g.direction='ltr';g.textAlign=align||'left';g.fillText(s,x,yy)};
  const wrap=(s,font,col,lh)=>{g.font=font;g.fillStyle=col;g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';const x=ar?W-mx:mx,maxW=W-2*mx;
   for(const para of s.split('\n')){let line='';for(const w of para.split(' ')){const tl=line?line+' '+w:w;if(g.measureText(tl).width>maxW&&line){g.fillText(line,x,y);y+=lh;line=w}else line=tl}g.fillText(line,x,y);y+=lh}};
- g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth){g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);if(S.clinic)txt(S.clinic,W-mx,56,'700 30px "Source Serif 4",Georgia,serif','#103F40','right')}else txt(S.clinic||APP,mx,56,'700 34px "Source Serif 4",Georgia,serif','#103F40');
+ g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth){g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);if(S.clinic)txt(S.clinic,W-mx,56,'700 30px "Source Serif 4",Georgia,serif','#103F40','right');if(S.lic)txt(S.lic,W-mx,76,'600 17px system-ui,sans-serif','#103F40','right')}else txt(S.clinic||APP,mx,56,'700 34px "Source Serif 4",Georgia,serif','#103F40');
  y=130;g.direction=ar?'rtl':'ltr';g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.textAlign=ar?'right':'left';g.fillText(p.name+(p.sample?' ('+t('sample')+')':''),ar?W-mx:mx,y);
  y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}   ${t('age')}: ${ageTxt(p,S.lang==='ar')}   ${deptLine(p,ar)}`,ar?W-mx:mx,y);
  y+=40;g.font='700 22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${ar?'المواضع المسجلة':'Sites charted'} ${m.sites}/${m.possible}   ${t('bop')} ${m.bopP}%   ${t('plq')} ${m.plqP}%   PD≥5: ${m.n5}   ${t('missing')}: ${m.miss}`,ar?W-mx:mx,y);if(!m.complete){y+=28;g.font='700 20px system-ui,sans-serif';g.fillStyle='#b45309';g.fillText(ar?'الشارت غير مكتمل: النسب على المواضع المسجلة فقط.':'Chart incomplete: percentages cover charted sites only.',ar?W-mx:mx,y)}
@@ -18796,7 +18798,7 @@ function drawTabPage(p,tab){
  const dir=()=>{g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left'};
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);
  if(LGIMG.complete&&LGIMG.naturalWidth)g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);
- if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,56)}
+ drawClinic(g,W,mx)
  dir();g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(p.name+(p.sample?' ('+t('sample')+')':''),X,y);
  y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}   ${t('age')}: ${ageTxt(p,S.lang==='ar')}   ${deptLine(p,ar)}`,X,y);
  y+=30;g.font='700 20px system-ui,sans-serif';g.fillStyle=m.complete?'#64766f':'#b45309';
@@ -18868,6 +18870,21 @@ function bootFail(e){try{console.error(e)}catch(_){}const d=document.createEleme
 window.addEventListener('error',ev=>{if(!window.__booted)bootFail(ev.error||ev.message)});
 try{load();render();window.__booted=1}catch(e){bootFail(e)}
 if(typeof window!=='undefined')window.__rc={S,runCmd,parseCommand,eff,P,render};
+
+/* ---------- guided flow, templates, licence line, recall text ---------- */
+var SNTPL=[['Extraction + partial denture','خلع + طقم جزئي','Tooth  extracted surgically with stitches, needs removable partial denture','سن  اتخلع جراحي بغرز، يحتاج طقم جزئي'],
+ ['Extraction + bridge','خلع + كوبري','Tooth  extracted, needs fixed bridge','سن  اتخلع، يحتاج كوبري ثابت'],
+ ['Extraction + swelling','خلع + ورم','Tooth  extracted, mild swelling and pain','سن  اتخلع، ورم بسيط وألم']];
+function drawClinic(g,W,mx){if(S.clinic){g.direction='ltr';g.textAlign='right';g.font='700 30px "Source Serif 4",Georgia,serif';g.fillStyle='#103F40';g.fillText(S.clinic,W-mx,S.lic?46:56)}if(S.lic){g.direction='ltr';g.textAlign='right';g.font='600 17px system-ui,sans-serif';g.fillStyle='#103F40';g.fillText(S.lic,W-mx,72)}}
+var GORD=['hx','chart','teeth','risk','rep'];
+function guideNext(){const el=$('#gn');if(!el||typeof GORD==='undefined')return;const i=GORD.indexOf(S.tab),ar=S.lang==='ar';if(i<0||i>=GORD.length-1){el.innerHTML='';return}const nx=GORD[i+1];el.innerHTML=`<div class="act"><button class="on" data-gnext="${nx}" style="width:100%;padding:12px;font-weight:700">${ar?'التالي: ':'Next: '}${esc(t(nx))} ${ar?'‹':'›'}</button></div>`}
+function recallHTML(){const ar=S.lang==='ar';return `<h3>${ar?'تذكير بالموعد (واتساب)':'Recall reminder (WhatsApp)'}</h3><label class="f">${ar?'تاريخ الزيارة القادمة':'Next visit date'}<input type="date" id="rcDate" value="${esc(S.recallD||'')}"></label><div class="act"><button data-rcwa="1">${ar?'افتح واتساب':'Open WhatsApp'}</button></div><p class="note">${ar?'الرسالة بلا اسم المريض ولا بيانات. تختار جهة الاتصال في واتساب.':'The message holds no patient name or data. You pick the contact in WhatsApp.'}</p>`}
+function recallText(){const ar=S.lang==='ar',c=S.clinic||'',d=S.recallD||'';return ar?`تذكير من ${c||'العيادة'}: موعد زيارتك القادمة${d?' يوم '+d:''}. لو محتاج تغيّر الموعد كلمنا. دمت بصحة.`:`Reminder from ${c||'your dental clinic'}: your next visit is${d?' on '+d:' due'}. Please contact us if you need to change it. Take care.`}
+(function(){const _r=render;render=function(){_r.apply(this,arguments);guideNext();const r=$('#rcl');if(r&&S.tab==='rep'&&!(document.activeElement&&document.activeElement.id==='rcDate'))r.innerHTML=recallHTML()}})();
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gnext]');if(g){S.tab=g.dataset.gnext;render();scrollTo(0,0);return}
+ const w=e.target.closest('[data-rcwa]');if(w){window.open('https://wa.me/?text='+encodeURIComponent(recallText()),'_blank','noopener');return}
+ const tp=e.target.closest('[data-sntpl]');if(tp){const x=SNTPL[+tp.dataset.sntpl],ar=S.lang==='ar',ta=$('#snIn');if(x&&ta){const tx=ar?x[3]:x[2];ta.value=tx;ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();const k=tx.indexOf('  ')+1;try{ta.setSelectionRange(k,k)}catch(_){}}}});
+document.addEventListener('change',e=>{if(e.target.id==='rcDate')S.recallD=e.target.value.slice(0,10)});
 </script>
 </body>
 </html>
