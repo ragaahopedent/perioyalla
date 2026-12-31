@@ -208,6 +208,7 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
  <p class="note noprint" id="pdfWarn"></p>
  <div id="rep"></div>
  <div id="rcl" class="card noprint"></div>
+ <div id="lbCard" class="card noprint"></div>
  <p class="note noprint" id="shareNote"></p>
  <label class="note noprint"><input type="checkbox" id="fnInit"> <span id="fnInitL"></span></label>
 </section>
@@ -18885,6 +18886,87 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-gnext]');i
  const w=e.target.closest('[data-rcwa]');if(w){window.open('https://wa.me/?text='+encodeURIComponent(recallText()),'_blank','noopener');return}
  const tp=e.target.closest('[data-sntpl]');if(tp){const x=SNTPL[+tp.dataset.sntpl],ar=S.lang==='ar',ta=$('#snIn');if(x&&ta){const tx=ar?x[3]:x[2];ta.value=tx;ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus();const k=tx.indexOf('  ')+1;try{ta.setSelectionRange(k,k)}catch(_){}}}});
 document.addEventListener('change',e=>{if(e.target.id==='rcDate')S.recallD=e.target.value.slice(0,10)});
+
+/* ---------- internship logbook (requirements + attendance sheets) ---------- */
+var LB=null,LBPT={};
+function lbToday(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function lbDate(x){if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return '';const d=new Date(x+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===x?x:''}
+function lbId(){const a=new Uint8Array(5);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function lbClean(o){const c=(x,n)=>typeof x==='string'?x.replace(/[\u0000-\u001f<>]/g,'').slice(0,n):'',dt=x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return '';const d=new Date(x+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===x?x:''};
+ const sg=s=>s&&typeof s==='object'&&c(s.by,60)&&/^[0-9a-f]{64}$/.test(s.h||'')?{by:c(s.by,60),at:dt(s.at),h:s.h}:null;
+ const pin=o&&o.pin&&/^[0-9a-f]{32}$/.test(o.pin.s||'')&&/^[0-9a-f]{64}$/.test(o.pin.h||'')?{s:o.pin.s,h:o.pin.h}:null;
+ const idc=x=>/^[0-9a-f]{10}$/.test(x||'')?x:lbId();
+ return {v:1,intern:c(o&&o.intern,60),sup:c(o&&o.sup,60),pin,
+  req:(Array.isArray(o&&o.req)?o.req:[]).slice(0,200).map(r=>({id:idc(r&&r.id),d:dt(r&&r.d),t:c(r&&r.t,12),reg:r&&r.reg?1:0,dx:c(r&&r.dx,120),s:sg(r&&r.s)})),
+  att:(Array.isArray(o&&o.att)?o.att:[]).slice(0,200).map(r=>({id:idc(r&&r.id),d:dt(r&&r.d),role:c(r&&r.role,60),s:sg(r&&r.s)}))}}
+function lbLoad(){if(LB)return LB;let o=null;try{o=JSON.parse(localStorage.getItem('rc_lb')||'null')}catch(e){}LB=lbClean(o||{});try{LBPT=JSON.parse(sessionStorage.getItem('rc_lbpt')||'{}')||{}}catch(e){LBPT={}}return LB}
+function lbSave(){try{localStorage.setItem('rc_lb',JSON.stringify(LB));sessionStorage.setItem('rc_lbpt',JSON.stringify(LBPT))}catch(e){}}
+async function sha(s){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const lbBody=(k,r)=>k==='req'?JSON.stringify([r.d,r.t,r.reg,r.dx]):JSON.stringify([r.d,r.role]);
+async function lbStat(k,r){if(!r.s)return 'none';return LB.pin&&(await sha(LB.pin.h+lbBody(k,r)))===r.s.h?'signed':'changed'}
+async function lbPinOk(pin){return LB.pin&&(await sha(LB.pin.s+pin))===LB.pin.h}
+function lbFit(g,tx,w,px,wt){let f=px;do{g.font=(wt||'')+' '+f+'px system-ui,sans-serif';f--}while(g.measureText(tx).width>w&&f>11);return tx}
+async function lbDraw(k){lbLoad();const ar=false,W=1240,H=1754,mx=70,rows=(k==='req'?LB.req:LB.att).slice().sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')),pages=Math.max(1,Math.ceil(rows.length/16)),out=[];
+ const cols=k==='req'?[['No.',60],['Date',130],['Extracted Tooth',130],['Patient National ID Number + Name',260],['Dentalore Registry (✓)',100],['Supervising Resident (Initial Diagnosis and Dismissal)',220],['Clinic Supervisor Signature',200]]:[['Date',220],['Role in Clinic',400],['Supervisor Signature',480]];
+ const stats=await Promise.all(rows.map(r=>lbStat(k,r)));
+ for(let pg=0;pg<pages;pg++){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.direction='ltr';g.fillStyle='#000';g.textAlign='center';g.font='700 42px system-ui,sans-serif';g.fillText(k==='req'?'Requirements Sheet':'Attendance Sheet',W/2+60,170);
+  g.textAlign='left';g.font='700 30px system-ui,sans-serif';g.fillText('Intern Name: '+(LB.intern||''),mx,290);
+  let y=330,x0=mx;g.strokeStyle='#000';g.lineWidth=1.5;g.textBaseline='middle';
+  let x=x0;g.textAlign='center';for(const [h,w] of cols){g.strokeRect(x,y,w,84);g.fillStyle='#000';const wr=h.split(' ');let l1='',l2='';g.font='700 18px system-ui,sans-serif';for(const w1 of wr){if(!l2&&(g.measureText(l1+' '+w1).width<w-12||!l1))l1=(l1?l1+' ':'')+w1;else l2=(l2?l2+' ':'')+w1}if(g.measureText(l1).width>w-8||g.measureText(l2).width>w-8)g.font='700 13px system-ui,sans-serif';if(l2){g.fillText(l1,x+w/2,y+28);g.fillText(l2,x+w/2,y+56)}else g.fillText(l1,x+w/2,y+42);x+=w}
+  y+=84;
+  for(let i=0;i<16;i++){const ri=pg*16+i,r=rows[ri];x=x0;for(let j=0;j<cols.length;j++){const w=cols[j][1];g.strokeRect(x,y,w,76);
+    if(r){g.fillStyle='#000';g.textAlign='center';let tx='';
+     if(k==='req'){if(j===0)tx=String(ri+1);else if(j===1)tx=r.d;else if(j===2)tx=r.t;else if(j===3)tx=LBPT[r.id]||'';else if(j===5)tx=r.dx;else if(j===4&&r.reg){g.lineWidth=4;g.beginPath();g.moveTo(x+w/2-14,y+40);g.lineTo(x+w/2-4,y+52);g.lineTo(x+w/2+16,y+24);g.stroke();g.lineWidth=1.5}}
+     else{if(j===0)tx=r.d;else if(j===1)tx=r.role}
+     if(tx){lbFit(g,tx,w-12,j===5||j===3?18:20);if((j===5||j===3)&&g.measureText(tx).width>w-12){const m=tx.split(' ');let a='',b='';for(const q of m){if(g.measureText(a+' '+q).width<w-12||!a)a=(a?a+' ':'')+q;else b=(b?b+' ':'')+q}g.font='15px system-ui,sans-serif';g.fillText(a,x+w/2,y+26);g.fillText(b,x+w/2,y+50)}else g.fillText(tx,x+w/2,y+38)}
+     if(j===cols.length-1&&r.s&&stats[ri]==='signed'){g.font='700 17px system-ui,sans-serif';g.fillStyle='#103F40';lbFit(g,r.s.by,w-12,17,'700');g.fillText(r.s.by,x+w/2,y+28);g.font='14px system-ui,sans-serif';g.fillText(r.s.at||'',x+w/2,y+54)}
+     else if(j===cols.length-1&&r.s&&stats[ri]==='changed'){g.font='700 14px system-ui,sans-serif';g.fillStyle='#b91c1c';g.fillText('Not verified: sign again',x+w/2,y+38)}}
+    x+=w}y+=76}
+  g.textAlign='left';g.fillStyle='#555';g.font='14px system-ui,sans-serif';g.textBaseline='alphabetic';g.fillText('Page '+(pg+1)+' of '+pages+'. A typed sign-off here comes from a local PIN. It does not prove who signed. Sign by hand if the faculty requires it.',mx,H-60);out.push(c)}
+ return out}
+function lbHTML(){lbLoad();const ar=S.lang==='ar',k=S.lbView||'',L=(a,b)=>ar?b:a;
+ let h=`<h3>${L('Internship logbook','سجل الامتياز')}</h3><label class="f">${L('Sheet','الشيت')}<select id="lbSel"><option value="">${L('Choose a sheet…','اختر شيت…')}</option><option value="req" ${k==='req'?'selected':''}>${L('Requirements Sheet','شيت المتطلبات')}</option><option value="att" ${k==='att'?'selected':''}>${L('Attendance Sheet','شيت الحضور')}</option></select></label>`;
+ if(!k)return h+`<p class="note">${L('Keeps the log on this device only. It holds no patient name or national ID. Open it from the Home Screen so the phone keeps it, and save a backup file now and then.','يحفظ السجل على هذا الجهاز فقط. لا يحفظ اسم المريض ولا الرقم القومي. افتحه من الشاشة الرئيسية ليحتفظ به الهاتف، واحفظ ملف نسخة احتياطية من وقت لآخر.')}</p>`;
+ const U=!!S.lbU,rows=k==='req'?LB.req:LB.att;
+ h+=`<label class="f">${L('Intern name','اسم طبيب الامتياز')}<input id="lbIntern" maxlength="60" value="${esc(LB.intern)}"></label>`;
+ h+=`<div class="lbpin">${U?`<span class="note">${L('Supervisor mode is on.','وضع المشرف يعمل.')}</span><label class="f">${L('Supervisor name for sign-off','اسم المشرف للتوقيع')}<input id="lbSup" maxlength="60" value="${esc(LB.sup)}"></label><button data-lb="lock">${L('Lock','قفل')}</button>`:`<label class="f">${LB.pin?L('Supervisor PIN','رقم المشرف السري'):L('Set a supervisor PIN (4 to 8 digits)','اختر رقمًا سريًا للمشرف (4 إلى 8 أرقام)')}<input id="lbPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label><button data-lb="unlock">${LB.pin?L('Unlock supervisor mode','فتح وضع المشرف'):L('Set PIN','تعيين الرقم')}</button>${LB.pin?`<button class="sb" data-lb="resetpin">${L('Forgot PIN: reset (clears all sign-offs)','نسيت الرقم: إعادة تعيين (يمسح كل التوقيعات)')}</button>`:''}`}</div><p class="note">${L('The PIN is a lock on this phone. It does not prove who signed.','الرقم السري قفل على هذا الهاتف. لا يثبت من وقّع.')}</p>`;
+ h+=`<div id="lbRows">…</div><div class="act"><button data-lb="add" class="on">${L('+ Add a row','+ إضافة سطر')}</button>${k==='req'?`<button data-lb="fromcase">${L('Add from this case','أضف من هذه الحالة')}</button>`:''}</div>`;
+ h+=`<div class="act wrapr"><button data-lb="print">${ic('print')} ${L('Print','طباعة')}</button><button data-lb="pdf">${ic('save')} PDF</button><button data-lb="img">${ic('share')} ${L('Share as image','مشاركة كصورة')}</button><button data-lb="bk">${L('Backup file','ملف نسخة احتياطية')}</button><button data-lb="open">${L('Open backup','فتح نسخة')}</button><input type="file" id="lbFile" accept=".json,application/json" class="hide"></div>`;
+ h+=`<p class="note">${k==='req'?L('National ID and patient name are typed here for printing only. They stay in this browser session and are not saved in the log or backup. Or leave blank and write by hand.','الرقم القومي واسم المريض يُكتبان هنا للطباعة فقط. يبقيان في جلسة المتصفح ولا يُحفظان في السجل ولا النسخة. أو اتركهما فارغين واكتب بخط اليد.'):''}</p>`;return h}
+async function lbRows(){const k=S.lbView,el=$('#lbRows');if(!el||!k)return;lbLoad();const ar=S.lang==='ar',L=(a,b)=>ar?b:a,U=!!S.lbU,rows=k==='req'?LB.req:LB.att;
+ const st=await Promise.all(rows.map(r=>lbStat(k,r)));
+ el.innerHTML=rows.length?rows.map((r,i)=>{const lock=st[i]==='signed'&&!U;const dis=lock?'disabled':'';
+  const badge=st[i]==='signed'?`<b class="lbok">${L('Signed','موقّع')}: ${esc(r.s.by)} ${esc(r.s.at||'')}</b>`:st[i]==='changed'?`<b class="lbbad">${L('Changed or not verified: sign again','تغيّر أو لم يُتحقق: وقّع من جديد')}</b>`:`<span class="note">${L('Not signed','غير موقّع')}</span>`;
+  return `<div class="rxrow" data-r="${r.id}"><b>${i+1}</b><div class="grid2"><label class="f">${L('Date','التاريخ')}<input type="date" data-f="d" value="${esc(r.d)}" ${dis}></label>${k==='req'?`<label class="f">${L('Extracted tooth','السن المخلوع')}<input data-f="t" maxlength="12" value="${esc(r.t)}" ${dis}></label>`:`<label class="f">${L('Role in clinic','الدور في العيادة')}<input data-f="role" maxlength="60" list="lbRoles" value="${esc(r.role)}" ${dis}></label>`}</div>${k==='req'?`<label class="f">${L('National ID + name (this session only)','الرقم القومي + الاسم (هذه الجلسة فقط)')}<input data-f="pt" maxlength="80" autocomplete="off" value="${esc(LBPT[r.id]||'')}" ${dis}></label><label class="f">${L('Supervising resident: initial diagnosis and dismissal','المقيم المشرف: التشخيص المبدئي والإنهاء')}<input data-f="dx" maxlength="120" value="${esc(r.dx)}" ${dis}><small class="note">${L('Do not type patient names or IDs here. This box is saved on the phone.','لا تكتب أسماء أو أرقام مرضى هنا. هذا الحقل يُحفظ على الهاتف.')}</small></label><label class="rkc"><input type="checkbox" data-f="reg" ${r.reg?'checked':''} ${dis}> ${L('Dentalore registry done','تم التسجيل في Dentalore')}</label>`:''}<div class="act">${badge}${U?`<button data-lb="sign" data-r="${r.id}" class="on">${L('Sign','توقيع')}</button>`:''}<button class="sb" data-lb="del" data-r="${r.id}" ${lock?'disabled':''}>${L('Remove','حذف')}</button></div></div>`}).join('')+`<datalist id="lbRoles"><option value="Observer"><option value="Assistant"><option value="Operator"></datalist>`:`<p class="note">${L('No rows yet.','لا توجد سطور بعد.')}</p>`}
+function lbCard(){const r=$('#lbCard');if(!r||S.tab!=='rep')return;const a=document.activeElement;if(a&&r.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;const pn=$('#lbPin');if(pn&&pn.value&&!lbCard.force)return;r.innerHTML=lbHTML();lbRows()}
+async function lbAct(b){const a=b.dataset.lb,k=S.lbView,ar=S.lang==='ar',L=(x,y)=>ar?y:x;lbLoad();const rows=k==='req'?LB.req:LB.att,rid=b.dataset.r,row=rows.find(r=>r.id===rid);
+ if(a==='unlock'){const pin=($('#lbPin')||{}).value||'';if(!/^\d{4,8}$/.test(pin)){toast(L('PIN: 4 to 8 digits','الرقم: 4 إلى 8 أرقام'));return}
+  if(!LB.pin){const s=lbId()+lbId()+lbId()+lbId()+'0000';const s32=s.slice(0,32);LB.pin={s:s32,h:await sha(s32+pin)};S.lbU=true;lbSave();toast(L('PIN set','تم تعيين الرقم'))}
+  else if(await lbPinOk(pin)){S.lbU=true;toast(L('Supervisor mode on','وضع المشرف مفعّل'))}else{toast(L('Wrong PIN','رقم خاطئ'));const pi=$('#lbPin');if(pi)pi.value='';return}
+  lbCard.force=1;lbCard();lbCard.force=0;return}
+ if(a==='lock'){S.lbU=false;return lbCard()}
+ if(a==='resetpin'){LB.pin=null;for(const r of [...LB.req,...LB.att])r.s=null;S.lbU=false;lbSave();toast(L('PIN reset. All sign-offs cleared.','تمت إعادة التعيين. مُسحت كل التوقيعات.'));return lbCard()}
+ if(a==='add'){const o=k==='req'?{id:lbId(),d:lbToday(),t:'',reg:0,dx:'',s:null}:{id:lbId(),d:lbToday(),role:'',s:null};rows.push(o);lbSave();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return lbCard()}
+ if(a==='fromcase'){const p=P(),ts=Object.keys(p.xr||{});if(!ts.length){toast(L('No extraction recorded in this case','لا يوجد خلع مسجل في هذه الحالة'));return}for(const t of ts)rows.push({id:lbId(),d:lbToday(),t:String(t).slice(0,12),reg:0,dx:'',s:null});lbSave();toast(L('Added. No patient name or ID was copied.','تمت الإضافة. لم يُنسخ اسم ولا رقم قومي.'));return lbCard()}
+ if(a==='del'&&row){rows.splice(rows.indexOf(row),1);delete LBPT[rid];lbSave();return lbCard()}
+ if(a==='sign'&&row){if(!S.lbU)return;if(!LB.sup.trim()){toast(L('Type the supervisor name first','اكتب اسم المشرف أولًا'));return}row.s={by:LB.sup.trim().slice(0,60),at:lbToday(),h:await sha(LB.pin.h+lbBody(k,row))};lbSave();return lbCard()}
+ if(a==='print'||a==='pdf'||a==='img'){const cv=await lbDraw(k),nm=(k==='req'?'Requirements':'Attendance')+'-Sheet-'+slug(LB.intern||'intern');if(a==='print')return printCanvases(cv);
+  if(a==='pdf'){await saveBlob(await makePdf(cv,{name:'Logbook',date:lbToday(),id:'lb'},true),nm+'.pdf');toast(L('Saved','تم الحفظ'));return}
+  const blob=await new Promise(r=>cv[0].toBlob(r,'image/png')),file=new File([blob],nm+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}else await saveBlob(blob,file.name);return}
+ if(a==='bk'){await saveBlob(new Blob([JSON.stringify(Object.assign({app:'PerioYalla-logbook'},LB,{pin:null}))],{type:'application/json'}),'PerioYalla-logbook-'+slug(LB.intern||'intern')+'-'+lbToday()+'.perioyalla-log.json');toast(L('Backup saved. No patient name, ID or PIN inside. Sign-offs need the supervisor to confirm again on a new phone.','تم حفظ النسخة. بدون اسم مريض أو رقم قومي أو رقم سري. على هاتف جديد يؤكد المشرف التوقيعات من جديد.'));return}
+ if(a==='open'){const f=$('#lbFile');if(f)f.click();return}}
+document.addEventListener('click',e=>{const b=e.target.closest('#lbCard [data-lb]');if(b&&!b.disabled)lbAct(b)});
+document.addEventListener('change',async e=>{const t=e.target;if(!t.closest||!t.closest('#lbCard'))return;lbLoad();
+ if(t.id==='lbSel'){S.lbView=t.value;t.blur();lbCard.force=1;lbCard();lbCard.force=0;return}
+ if(t.id==='lbIntern'){LB.intern=t.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,60);lbSave();return}
+ if(t.id==='lbSup'){LB.sup=t.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,60);lbSave();return}
+ if(t.id==='lbFile'){const f=t.files[0];t.value='';if(!f||f.size>2e6)return;try{const o=lbClean(JSON.parse(await f.text()));const have=new Set([...LB.req,...LB.att].map(r=>r.id));let n=0;for(const r of o.req)if(!have.has(r.id)){LB.req.push(r);n++}for(const r of o.att)if(!have.has(r.id)){LB.att.push(r);n++}if(!LB.intern)LB.intern=o.intern;if(!LB.sup)LB.sup=o.sup;lbSave();toast((S.lang==='ar'?'تمت إضافة سطور: ':'Rows added: ')+n);lbCard()}catch(err){toast(S.lang==='ar'?'ملف غير صالح':'Not a valid logbook file')}return}
+ const row=t.closest('[data-r]'),f=t.dataset.f;if(!row||!f)return;const k=S.lbView,r=(k==='req'?LB.req:LB.att).find(x=>x.id===row.dataset.r);if(!r)return;
+ if(r.s&&!S.lbU)return;
+ if(f==='pt'){LBPT[r.id]=t.value.slice(0,80);lbSave();return}
+ if(f==='reg')r.reg=t.checked?1:0;else if(f==='d')r.d=lbDate(t.value);else r[f]=t.value.replace(/[\u0000-\u001f<>]/g,'').slice(0,f==='dx'?120:f==='role'?60:12);
+ lbSave();setTimeout(lbCard,300)});
+(function(){const _r=render;render=function(){_r.apply(this,arguments);lbCard()}})();
 </script>
 </body>
 </html>
