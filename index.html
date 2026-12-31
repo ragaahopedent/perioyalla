@@ -18491,7 +18491,7 @@ function soapLines(p,lang,skipO){const s=sp(p),ar=lang==='ar',L=[];const c=CCFLA
  if(rfs.length)L.push((ar?'علامات خطرة: ':'Red signs: ')+rfs.join('; ')+'.');
  if(fin)L.push((ar?'الفرز: ':'Triage: ')+TRI[fin][ar?1:0]+' — '+TRI[fin][ar?3:2]);
  const o=eff(p);if((o.s&&!skipO)||s.oExtra)L.push((ar?'O (فحص): ':'O (Objective): ')+((o.s&&!skipO)?msText(p):'')+(s.oExtra?' '+s.oExtra:''));
- const dxo=DXS.find(d=>d[0]===s.dx&&d[0]);const a=[o.s?(incDx(p,o)||s.dxOk?dxText(p,o,lang):(ar?'بانتظار تقييم الطبيب':'Awaiting dentist assessment')):'',dxo?(ar?dxo[2]:dxo[1]):''].filter(Boolean);
+ const dxo=DXS.find(d=>d[0]===s.dx&&d[0]);const a=[o.s&&!isSurg(p)?(incDx(p,o)||s.dxOk?dxText(p,o,lang):(ar?'بانتظار تقييم الطبيب':'Awaiting dentist assessment')):'',dxo?(ar?dxo[2]:dxo[1]):''].filter(Boolean);
  if(a.length)L.push((ar?'A (تقييم): ':'A (Assessment): ')+a.join('; ')+(o.s&&incDx(p,o)?'':s.dxOk?(ar?' (مؤكد من الطبيب)':' (confirmed by dentist)'):'')+'.');
  const pl=s.plan.map(id=>PLANS.find(x=>x[0]===id)).filter(Boolean).map(x=>ar?x[2]:x[1]);if(s.fu)pl.push((ar?'متابعة: ':'Follow-up: ')+(FUS.find(f=>f[0]===s.fu)||[])[ar?2:1]);if(s.planTxt)pl.push(s.planTxt);
  if(pl.length)L.push((ar?'P (خطة): ':'P (Plan): ')+pl.join('; ')+'.');return L}
@@ -18689,7 +18689,7 @@ function reportCells(p,list,sf){// returns [pdHTML,recHTML,calHTML]
  return [a,b,c];}
 function renderReport(){
  const p=P(),o=eff(p),m=o.m;
- if(!p.cedit&&!p.comments||(!p.cedit&&p.comments!==genComments(p,o,S.lang)))p.comments=genComments(p,o,S.lang);
+ if(isSurg(p)&&!p.cedit)p.comments='';else if(!p.cedit&&!p.comments||(!p.cedit&&p.comments!==genComments(p,o,S.lang)))p.comments=genComments(p,o,S.lang);
  let ch='';
  for(const [list,top,bot] of [[UP,0,1],[LO,1,0]]){
   ch+=`<div style="overflow-x:auto;direction:ltr"><table class="rc"><tr><th>${S.num}</th>${list.map((f,i)=>`<th class="tp${i%2}${(f===21||f===31)?' mid':''}">${lab(f)}</th>`).join('')}</tr>`;
@@ -18701,21 +18701,21 @@ function renderReport(){
  $('#rep').innerHTML=`<label class="f noprint" style="margin-bottom:8px">${t('clinic')}<input id="clinicIn" value="${esc(S.clinic)}"></label><label class="f noprint" style="margin-bottom:8px">${S.lang==='ar'?'رقم الترخيص / العنوان (يظهر في الروشتة والخطة)':'Licence no. / address line (shows on prescription and plan)'}<input id="licIn" maxlength="60" value="${esc(S.lic||'')}"></label>
  <img class="rlogo" src="${LG_L}" alt="PerioYalla">${S.clinic?`<h2>${esc(S.clinic)}</h2>`:''}
  <div class="meta"><b>${esc(p.name||'—')}</b><span>${t('age')}: ${esc(ageTxt(p,S.lang==='ar'))}</span><span>${t('date')}: ${esc(p.date)}</span><span>${esc(deptLine(p,S.lang==='ar'))}</span>${p.sample?`<span style="color:#dc2626">(${t('sample')})</span>`:''}</div>
- <div class="meta"><span style="${m.complete?'':'color:#b45309;font-weight:700'}">${S.lang==='ar'?'المواضع المسجلة':'Sites charted'}: <b>${m.sites}/${m.possible}</b>${m.complete?'':(S.lang==='ar'?' (غير مكتمل، النسب على المسجل فقط)':' (incomplete, percentages cover charted sites only)')}</span><span>${t('bop')} <b>${m.bopP}%</b></span><span>${t('plq')} <b>${m.plqP}%</b></span><span>PD≥5: <b>${m.n5}</b></span><span>${t('missing')}: <b>${m.miss}</b></span></div>
- ${childBox(p,S.lang==='ar')}${ch}
- <p><b>${esc(dxShow(p,o,S.lang))}</b> &nbsp; <span class="chip ${lv}">${t('riskL')}: ${esc(riskTxt(p,o,S.lang))}</span>${icdOf(p,o)&&dxOkP(p)?` &nbsp; <span class="note">ICD-10 ${esc(icdOf(p,o))}</span>`:''}</p>
- <div class="msum"><b>${t('msT')}:</b> ${esc(msText(p))}</div>
+ ${isSurg(p)?'':`<div class="meta"><span style="${m.complete?'':'color:#b45309;font-weight:700'}">${S.lang==='ar'?'المواضع المسجلة':'Sites charted'}: <b>${m.sites}/${m.possible}</b>${m.complete?'':(S.lang==='ar'?' (غير مكتمل، النسب على المسجل فقط)':' (incomplete, percentages cover charted sites only)')}</span><span>${t('bop')} <b>${m.bopP}%</b></span><span>${t('plq')} <b>${m.plqP}%</b></span><span>PD≥5: <b>${m.n5}</b></span><span>${t('missing')}: <b>${m.miss}</b></span></div>`}
+ ${childBox(p,S.lang==='ar')}${isSurg(p)?'':ch}
+ ${isSurg(p)?'':`<p><b>${esc(dxShow(p,o,S.lang))}</b> &nbsp; <span class="chip ${lv}">${t('riskL')}: ${esc(riskTxt(p,o,S.lang))}</span>${icdOf(p,o)&&dxOkP(p)?` &nbsp; <span class="note">ICD-10 ${esc(icdOf(p,o))}</span>`:''}</p>
+ <div class="msum"><b>${t('msT')}:</b> ${esc(msText(p))}</div>`}
  ${hxReportHTML(p)}
  ${rkReportHTML(p)}
  ${xrReportHTML(p)}
  ${soapLines(p,S.lang,true).length?`<div class="soapR">${soapLines(p,S.lang,true).map(l=>`<p>${esc(l)}</p>`).join('')}</div>`:''}
  ${odoList(p).length?`<p><b>${t('odo')}</b><br>${odoList(p).map(esc).join('<br>')}</p>`:''}
  <div id="rcom" contenteditable="true" dir="auto">${esc(p.comments)}</div>
- <div class="qrbox"><canvas id="qrc"></canvas><p class="note">${t('qrCap')}</p></div>
- <p class="note" style="margin-top:10px">${t('disc')}</p><div style="display:flex;gap:32px;margin-top:34px;flex-wrap:wrap"><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'الطبيب':'Physician'}: ${esc(p.doc)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${S.lang==='ar'?'التوقيع':'Signature'}</div><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'المشرف':'Supervisor'}: ${esc(p.sup)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${(S.lang==='ar'?'التوقيع':'Signature')}</div></div>`;
- $('#shareNote').textContent=t('waNote');$('#fnInit').checked=!!S.fnInit;$('#fnInitL').textContent=S.lang==='ar'?'أحرف أولى فقط في أسماء الملفات':'Initials only in file names';drawQR($('#qrc'),encodeCompact(p),360);}
+ ${isSurg(p)?'':`<div class="qrbox"><canvas id="qrc"></canvas><p class="note">${t('qrCap')}</p></div>`}
+ <p class="note" style="margin-top:10px">${isSurg(p)?(S.lang==='ar'?'دعم قرار فقط. على الطبيب تأكيد كل نتيجة وخطة.':'Decision support only. The dentist must confirm every finding and plan.'):t('disc')}</p><div style="display:flex;gap:32px;margin-top:34px;flex-wrap:wrap"><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'الطبيب':'Physician'}: ${esc(p.doc)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${S.lang==='ar'?'التوقيع':'Signature'}</div><div style="border-top:1px solid #999;width:240px;font-size:12px;padding-top:2px">${S.lang==='ar'?'المشرف':'Supervisor'}: ${esc(p.sup)||'<span style="display:inline-block;width:150px;border-bottom:1px solid #999"></span>'}<br>${(S.lang==='ar'?'التوقيع':'Signature')}</div></div>`;
+ $('#shareNote').textContent=t('waNote');$('#fnInit').checked=!!S.fnInit;$('#fnInitL').textContent=S.lang==='ar'?'أحرف أولى فقط في أسماء الملفات':'Initials only in file names';if($('#qrc'))drawQR($('#qrc'),encodeCompact(p),360);}
 $('#rep').addEventListener('input',e=>{if(e.target.id==='rcom'){const p=P();p.comments=e.target.innerText;p.cedit=true;save()}if(e.target.id==='licIn'){S.lic=e.target.value.slice(0,60);save();return}if(e.target.id==='clinicIn'){S.clinic=e.target.value;save();{const h=$('#rep h2');if(h)h.textContent=S.clinic}}});
-function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${dxShow(p,o,S.lang)}\n${t('riskL')}: ${riskTxt(p,o,S.lang)}\n\n${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
+function summaryText(){const p=P(),o=eff(p);return `${S.clinic||APP}\n${p.name} — ${p.date}\n${deptLine(p,S.lang==='ar')}\n${signLine(p,S.lang==='ar')?signLine(p,S.lang==='ar')+'\n':''}${isSurg(p)?'':dxShow(p,o,S.lang)+'\n'+t('riskL')+': '+riskTxt(p,o,S.lang)+'\n\n'}${p.comments}\n\n(${t('disc').split('.')[0]}.)`}
 function phoneIntl(s){let d=String(s||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d}
 function drawCanvas(mode){
  const p=P(),o=eff(p),m=o.m,ar=S.lang==='ar',W=1240,mx=40,c=document.createElement('canvas');c.width=W;c.height=2600;const g=c.getContext('2d');
@@ -18726,11 +18726,11 @@ function drawCanvas(mode){
  g.fillStyle='#E1EEE7';g.fillRect(0,0,W,86);g.fillStyle='#A4E3C2';g.fillRect(0,80,W,6);if(LGIMG.complete&&LGIMG.naturalWidth){g.drawImage(LGIMG,mx,6,Math.round(70*LGIMG.naturalWidth/LGIMG.naturalHeight),70);if(S.clinic)txt(S.clinic,W-mx,56,'700 30px "Source Serif 4",Georgia,serif','#103F40','right');if(S.lic)txt(S.lic,W-mx,76,'600 17px system-ui,sans-serif','#103F40','right')}else txt(S.clinic||APP,mx,56,'700 34px "Source Serif 4",Georgia,serif','#103F40');
  y=130;g.direction=ar?'rtl':'ltr';g.font='700 28px system-ui,sans-serif';g.fillStyle='#14231f';g.textAlign=ar?'right':'left';g.fillText(p.name+(p.sample?' ('+t('sample')+')':''),ar?W-mx:mx,y);
  y+=34;g.font='20px system-ui,sans-serif';g.fillStyle='#64766f';g.fillText(`${t('date')}: ${p.date}   ${t('age')}: ${ageTxt(p,S.lang==='ar')}   ${deptLine(p,ar)}`,ar?W-mx:mx,y);
- y+=40;g.font='700 22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${ar?'المواضع المسجلة':'Sites charted'} ${m.sites}/${m.possible}   ${t('bop')} ${m.bopP}%   ${t('plq')} ${m.plqP}%   PD≥5: ${m.n5}   ${t('missing')}: ${m.miss}`,ar?W-mx:mx,y);if(!m.complete){y+=28;g.font='700 20px system-ui,sans-serif';g.fillStyle='#b45309';g.fillText(ar?'الشارت غير مكتمل: النسب على المواضع المسجلة فقط.':'Chart incomplete: percentages cover charted sites only.',ar?W-mx:mx,y)}
+ if(isSurg(p)){y+=10}else{ y+=40;g.font='700 22px system-ui,sans-serif';g.fillStyle='#14231f';g.fillText(`${ar?'المواضع المسجلة':'Sites charted'} ${m.sites}/${m.possible}   ${t('bop')} ${m.bopP}%   ${t('plq')} ${m.plqP}%   PD≥5: ${m.n5}   ${t('missing')}: ${m.miss}`,ar?W-mx:mx,y);if(!m.complete){y+=28;g.font='700 20px system-ui,sans-serif';g.fillStyle='#b45309';g.fillText(ar?'الشارت غير مكتمل: النسب على المواضع المسجلة فقط.':'Chart incomplete: percentages cover charted sites only.',ar?W-mx:mx,y)}}
  y+=30;
  const cw=(W-2*mx-50)/16,x0=mx+50,det=mode==='chart',RH=det?34:32;
  const vlines=(y0,y1)=>{for(let i=0;i<=16;i++){const xx=x0+i*cw;g.strokeStyle=i===8?'#156B58':'#9fb8af';g.lineWidth=i===8?4:2;g.beginPath();g.moveTo(xx,y0);g.lineTo(xx,y1);g.stroke()}g.lineWidth=1};
- for(const [list,top,bot] of [[UP,0,1],[LO,1,0]]){
+ for(const [list,top,bot] of (isSurg(p)?[]:[[UP,0,1],[LO,1,0]])){
   y+=14;const gy=y;g.fillStyle='#e6f0ed';g.fillRect(mx,y,W-2*mx,30);
   list.forEach((f,i)=>txt(String(lab(f)),x0+i*cw+cw/2,y+22,'700 19px system-ui,sans-serif',p.teeth[f].miss?'#94a3b8':'#14231f','center'));y+=30;
   const shade=(yy,h)=>{list.forEach((f,i)=>{if(i%2){g.fillStyle='#f3f8f6';g.fillRect(x0+i*cw,yy,cw,h)}})};
@@ -18752,15 +18752,17 @@ function drawCanvas(mode){
   if(det){shade(y,RH);txt(ar?'حركة':'Mobility',mx,y+23,'600 14px system-ui,sans-serif','#64766f');list.forEach((f,i)=>{const T=p.teeth[f];txt(T.miss?'×':(T.mob?String(T.mob):'·'),x0+i*cw+cw/2,y+23,'700 17px system-ui,sans-serif',T.mob?'#dc2626':'#94a3b8','center')});y+=RH}
   vlines(gy,y);y+=10;}
  if(mode!=='chart'){
+ if(!isSurg(p)){
  y+=20;g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='700 26px system-ui,sans-serif';g.fillStyle='#156B58';g.fillText(dxShow(p,o,S.lang),ar?W-mx:mx,y);y+=30;
  {const rt=`${t('riskL')}: ${riskTxt(p,o,S.lang)}`;g.font='700 18px system-ui,sans-serif';const bw=Math.max(260,Math.ceil(g.measureText(rt).width)+30);g.fillStyle=incRisk(p,o)?'#64766f':['#16a34a','#d97706','#dc2626'][o.risk];g.fillRect(ar?W-mx-bw:mx,y-8,bw,34);txt(rt,(ar?W-mx-bw/2:mx+bw/2),y+16,'700 18px system-ui,sans-serif','#fff','center')}y+=60;
  {const ic=dxOkP(p)?icdOf(p,o):'';if(ic){g.direction='ltr';g.textAlign=ar?'right':'left';g.font='18px system-ui,sans-serif';g.fillStyle='#57605E';g.fillText('ICD-10 '+ic,ar?W-mx:mx,y-26)}}
- wrap(t('msT')+': '+msText(p),'20px system-ui,sans-serif','#14231f',30);y+=12;{const sl=soapLines(p,S.lang,true);if(sl.length){wrap(sl.join('\n'),'19px system-ui,sans-serif','#14231f',28);y+=10}}wrap(p.comments,'21px system-ui,sans-serif','#14231f',32);y+=14;
+ }
+ if(!isSurg(p)){wrap(t('msT')+': '+msText(p),'20px system-ui,sans-serif','#14231f',30);y+=12}else y+=20;{const sl=soapLines(p,S.lang,true);if(sl.length){wrap(sl.join('\n'),'19px system-ui,sans-serif','#14231f',28);y+=10}}wrap(p.comments,'21px system-ui,sans-serif','#14231f',32);y+=14;
  {const ht=hxText(p);if(ht){y+=10;wrap(ht,'19px system-ui,sans-serif','#14231f',28)}}
  {const ol=odoList(p);if(ol.length){y+=10;wrap(t('odo')+':','700 22px system-ui,sans-serif','#14231f',32);wrap(ol.join('; '),'20px system-ui,sans-serif','#14231f',30);y+=10}}
  }
- {const qc=document.createElement('canvas');if(drawQR(qc,encodeCompact(p),700,'L')){y+=10;const QS=520;g.drawImage(qc,ar?W-mx-QS:mx,y,QS,QS);g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='20px system-ui,sans-serif';g.fillStyle='#57605E';const cx=ar?W-mx-QS-30:mx+QS+30,ax=ar?'right':'left';g.textAlign=ax;wrapTxt(g,t('qrCap'),cx,y+200,W-mx-QS-30-mx,28,ar);y+=QS+20}}
- wrap(t('disc'),'15px system-ui,sans-serif','#64766f',22);y+=50;
+ if(!isSurg(p)){const qc=document.createElement('canvas');if(drawQR(qc,encodeCompact(p),700,'L')){y+=10;const QS=520;g.drawImage(qc,ar?W-mx-QS:mx,y,QS,QS);g.direction=ar?'rtl':'ltr';g.textAlign=ar?'right':'left';g.font='20px system-ui,sans-serif';g.fillStyle='#57605E';const cx=ar?W-mx-QS-30:mx+QS+30,ax=ar?'right':'left';g.textAlign=ax;wrapTxt(g,t('qrCap'),cx,y+200,W-mx-QS-30-mx,28,ar);y+=QS+20}}
+ wrap(isSurg(p)?(ar?'دعم قرار فقط. على الطبيب تأكيد كل نتيجة وخطة.':'Decision support only. The dentist must confirm every finding and plan.'):t('disc'),'15px system-ui,sans-serif','#64766f',22);y+=50;
  drawSigs(g,p,y,W,mx,ar);y+=80;
  const out=document.createElement('canvas');out.width=W;out.height=y+10;out.getContext('2d').drawImage(c,0,0);return out;}
 function canvasBlob(){return new Promise(r=>drawCanvas().toBlob(r,'image/png'))}
@@ -18827,7 +18829,7 @@ async function prepare3D(p,sel){S.shot3d=null;if(!sel.includes('teeth')||!glSupp
  S.tab=tab;S.tview=tv;render()}
 function buildPageCanvases(p,sel){const out=[];for(const [k] of PAGES)if(sel.includes(k))out.push(k==='rep'?drawCanvas('full'):k==='chart'?drawCanvas('chart'):k==='after'?drawAfterPage(p):k==='quote'?drawQuotePage(p):drawTabPage(p,k));return out}
 async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'];
- const html=`<div id="pgSel">${PAGES.map(x=>`<label class="pgRow"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="pgRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
+ const html=`<div id="pgSel">${PAGES.filter(x=>!(x[0]==='chart'&&isSurg(P()))).map(x=>`<label class="pgRow"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="pgRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
  const pr=ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF always keeps the full case data inside so it reopens, even if you pick only some pages.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
  {const rows=()=>[...document.querySelectorAll('#pgSel [data-pg]')],all=$('#pgAll'),sync=()=>{all.checked=rows().every(x=>x.checked)};sync();
   all.onchange=()=>rows().forEach(x=>x.checked=all.checked);rows().forEach(x=>x.onchange=sync)}
