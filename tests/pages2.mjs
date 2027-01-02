@@ -4,7 +4,7 @@ const APP=process.env.APP||'file://'+process.cwd()+'/index.html';
 const b=await chromium.launch({args:['--no-sandbox']});let fails=0;const ok=(n,c,x)=>{console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x));if(!c)fails++};
 for(const ar of [false,true]){const L=ar?'AR ':'EN ';
  const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
- await p.goto(APP);await p.waitForTimeout(600);await p.evaluate(()=>{REALCFG.pwDefault=false;window.__sh=null;navigator.canShare=()=>true;navigator.share=async d=>{window.__sh=d.files.map(f=>[f.name,f.type,f.size])}});
+ await p.goto(APP);await p.waitForTimeout(600);await p.evaluate(()=>{REALCFG.pwDefault=false;window.__sh=null;navigator.canShare=()=>true;navigator.share=async d=>{window.__sh=d.files.map(f=>[f.name,f.type,f.size]);window.__shm=JSON.stringify([d.title,d.text])}});
  await p.click('#pNew');await p.fill('#dI','Pic Pt');await p.click('#dOk');if(ar)await p.click('#bLang');await p.waitForTimeout(300);await p.evaluate(()=>{S.tab='rep';S.pages=['rep'];render()});await p.waitForTimeout(400);
  // sheet content
  await p.click('[data-r=share]');await p.waitForTimeout(300);
@@ -19,6 +19,7 @@ for(const ar of [false,true]){const L=ar?'AR ':'EN ';
  await p.click('#dOk');await p.waitForTimeout(2500);
  const sh=await p.evaluate(()=>window.__sh);
  ok(L+'share gets 2 PNG files',Array.isArray(sh)&&sh.length===2&&sh.every(f=>f[1]==='image/png'&&f[2]>5000)&&sh[0][0]!==sh[1][0],sh);
+ ok(L+'share carries no patient name or diagnosis text',await p.evaluate(()=>!/Pic Pt|Pic|periodont|Healthy|health|صحي/i.test(window.__shm)&&/undefined|null/.test(window.__shm)&&!/Pic Pt/.test(window.__shm)),await p.evaluate(()=>window.__shm));
  // download as pictures: 3 pages -> 3 files
  await p.evaluate(()=>{S.pages=['rep','quote','risk']});
  const dls=[];p.on('download',d=>dls.push(d.suggestedFilename()));
