@@ -48,6 +48,33 @@ for(const ar of [false,true]){const L=ar?'AR ':'EN ';const p=await mk(ar);
  ok(L+'target cleared after dialog closes',await p.evaluate(()=>S.box==null||S.box.id!=='dI'),0);
  ok(L+'no page errors',p.errs.length===0,p.errs);
 }
+
+// list words inside dictated text must never claim "Added" unless the item is in the list
+for(const ar of [false,true]){const L=ar?'AR ':'EN ';const p=await mk(ar);
+ for(const mode of ['perio','surgery']){
+  await p.evaluate(m=>{P().dept=m==='surgery'?'surgery':'perio';const h=hx(P());h.allergy=[];h.meds=[];h.cond=[];S.tab='hx';render()},mode);await p.waitForTimeout(300);
+  const cnt=()=>p.evaluate(()=>{const h=hx(P());return [h.allergy.length,h.meds.length,h.cond.length]});
+  // sentence that mentions an allergy, box is the target
+  await p.focus('#snIn');await p.mic();await p.fill('#snIn','');
+  await p.say(ar?'المريض عنده حساسية من بنسلين':'the patient has an allergy to penicillin');
+  let st=await p.textContent('#vstat');
+  ok(L+mode+' sentence goes into the box',(await p.inputValue('#snIn')).length>5,await p.inputValue('#snIn'));
+  ok(L+mode+' allergy list still empty',JSON.stringify(await cnt())==='[0,0,0]',await cnt());
+  ok(L+mode+' status does not say Added',!/Added|أُضيف/.test(st),st);
+  ok(L+mode+' says box only',await p.evaluate(()=>/box only|المربع فقط/.test(document.querySelector('#vadds').textContent)),await p.textContent('#vadds'));
+  ok(L+mode+' one-tap add offered',await p.locator('#vadds .vadd').count()>=1,await p.textContent('#vadds'));
+  await p.click('#vadds .vadd');await p.waitForTimeout(200);
+  ok(L+mode+' tap adds to the list, status true',(await cnt())[0]===1&&/Added to|أُضيف إلى/.test(await p.textContent('#vstat')),[await cnt(),await p.textContent('#vstat')]);
+  // medicine and condition sentences
+  await p.focus('#snIn');await p.say(ar?'بياخد دواء وارفارين':'he takes medication warfarin daily');
+  ok(L+mode+' medicine sentence: box, list unchanged, offer',(await cnt())[1]===0&&await p.locator('#vadds .vadd').count()>=1&&!/Added|أُضيف/.test(await p.textContent('#vstat')),[await cnt(),await p.textContent('#vadds')]);
+  // clear command reaches the list and says so truthfully
+  await p.evaluate(()=>document.activeElement.blur());
+  await p.say(ar?'حساسية اسبرين':'allergy sulfa');
+  const c2=await cnt();ok(L+mode+' clear command goes to the list',c2[0]===2||c2[0]===1&&false,c2);
+  ok(L+mode+' clear command text not put in box',!(await p.inputValue('#snIn')).includes(ar?'حساسية اسبرين':'allergy sulfa'),await p.inputValue('#snIn'));
+ }
+ ok(L+'no page errors (list)',p.errs.length===0,p.errs);}
 // plus menu
 {const p=await mk(false);
  ok('plus button present',await p.locator('#plusBtn').isVisible(),0);

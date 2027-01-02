@@ -247,6 +247,7 @@ body.surg .tabs .plus{order:-1}
 .ps-cancel{padding:13px;min-height:48px;font-weight:600;color:var(--mut)}
 body.ps-open{overflow:hidden}
 }
+.vadd-n{font-size:12px;color:var(--mut)}#vadds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0}.vadd{border:1px solid var(--pri);background:var(--card);color:var(--deep);border-radius:999px;padding:6px 12px;min-height:36px;font:600 13px inherit}
 </style>
 </head>
 <body>
@@ -269,7 +270,7 @@ body.ps-open{overflow:hidden}
 <button type="button" class="ps-cancel" data-ps="close" id="psCancel"></button></div></div>
 <div class="voice" id="vbar">
   <button id="mic" aria-label="mic" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-  <div class="vtxt"><div id="vstat"></div><button type="button" id="vtgt" class="hide"></button><input id="vcmd" autocomplete="off"></div>
+  <div class="vtxt"><div id="vstat"></div><button type="button" id="vtgt" class="hide"></button><div id="vadds" class="hide" aria-live="polite"></div><input id="vcmd" autocomplete="off"></div>
   <button id="redoBtn" class="sb hide" aria-label="redo" title="Redo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l4.5 4.5L15 15M19 10.5h-9a5.5 5.5 0 0 0 0 11h3"/></svg></button>
   <button id="wakeBtn" class="sb" aria-pressed="false" title="Hey Perio" aria-label="Hey Perio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-2.5 6.5a2.5 2.5 0 0 1-5 0M10 9a2 2 0 0 1 4 0"/></svg></button>
  </div>
@@ -17808,7 +17809,7 @@ function dictate(f,text){const tx=text.trim();if(!tx)return;
  const prev=f.id==='rcom'?f.innerText:f.value;
  if(f.id==='rcom'){f.focus();f.innerText=(f.innerText.replace(/\s+$/,'')+' '+tx).trim()}
  else{f.value=(f.value.replace(/\s+$/,'')+' '+tx).trim()}
- {const nxt=f.id==='rcom'?f.innerText:f.value,sl=fsel(f);f.dispatchEvent(new Event('input',{bubbles:true}));ulog({k:'text',label:'“'+tx+'”',undo(){setFieldSel(f,sl,prev)},redo(){setFieldSel(f,sl,nxt)}})}$('#vstat').textContent=(S.lang==='ar'?'أُضيف: ':'Added: ')+tx}
+ {const nxt=f.id==='rcom'?f.innerText:f.value,sl=fsel(f);f.dispatchEvent(new Event('input',{bubbles:true}));ulog({k:'text',label:'“'+tx+'”',undo(){setFieldSel(f,sl,prev)},redo(){setFieldSel(f,sl,nxt)}})}$('#vstat').textContent=(S.lang==='ar'?'كُتب في المربع: ':'Written in the box: ')+tx;offerList(tx)}
 const HEARD=[['chief','Chief complaint (History)','الشكوى (التاريخ)'],['hpi','History of complaint (SOAP)','تفاصيل الشكوى (SOAP)'],['notes','Dental history notes','ملاحظات تاريخ الأسنان'],['oExtra','Exam findings (SOAP)','نتائج الفحص (SOAP)'],['planTxt','Plan (SOAP)','الخطة (SOAP)'],['comments','Report comments','تعليقات التقرير']];
 let KNOWN=null;
 function isChat(text){if(!KNOWN){KNOWN=new Set(['tooth','teeth','number','سن','سنة','minus','and','then','و','ثم']);Object.keys(NUMW).forEach(k=>KNOWN.add(k));Object.values(KW).forEach(v=>(Array.isArray(v)?v:[v]).forEach(w=>typeof w==='string'&&w.split(/\s+/).forEach(x=>KNOWN.add(x.toLowerCase()))))}
@@ -17883,14 +17884,27 @@ function boxLabel(el){const ar=S.lang==='ar';let l=el.getAttribute('aria-label')
 function boxUI(){document.querySelectorAll('.dtgt').forEach(x=>x.classList.remove('dtgt'));const v=$('#vtgt');if(!v)return;const b=S.box;if(!b||!b.isConnected||!boxLike(b)||(b.offsetParent===null&&b.id!=='dI')||(b.id==='dI'&&$('#dlg').classList.contains('hide'))){v.classList.add('hide');return}const ar=S.lang==='ar',nd=noDict(b);b.classList.add('dtgt');v.classList.remove('hide');v.textContent=(ar?'الكلام إلى: ':'Speaking into: ')+boxLabel(b)+(nd?(ar?' (اكتب بيدك)':' (type by hand)'):'')+'  ✕';v.setAttribute('aria-label',(ar?'إلغاء المربع الهدف: ':'Stop dictating into: ')+boxLabel(b))}
 document.addEventListener('focusin',e=>{const el=e.target;if(boxLike(el)&&!el.closest('#plusSheet')){S.box=el;boxUI()}});
 document.addEventListener('click',e=>{if(e.target.closest('#vtgt')){S.box=null;boxUI();toast(S.lang==='ar'?'الكلام الآن للشارت':'Voice now goes to the chart');return}if(e.target.closest('.ct,.pad,#map')&&S.box){S.box=null;boxUI()}},true);
+
+/* a clear list command starts with the keyword and names the item (allergy penicillin); a sentence that only mentions one stays text */
+const LISTKW=['med','allergy','cond','rx'];
+function explicitCmd(text){const tk=normText(text);if(!tk.length||tk.length>6)return false;const kw=KWMAP[tk[0]];if(!LISTKW.includes(kw))return false;const a=parseCommand(text,validTooth).filter(x=>LISTKW.includes(x.t));return a.length===1&&!!a[0].name&&!tk.slice(1).some(w=>KWMAP[w]||/^\d+$/.test(w)||w in NUMW)}
+function offerItems(text){const tk=normText(text),out=[],FILL=new Set(['to','of','for','a','an','the','is','are','on','with','he','she','has','have','من','ب','على','عنده','عندها','في']);for(let i=0;i<tk.length;i++){const kw=KWMAP[tk[i]];if(!LISTKW.includes(kw))continue;let j=i+1;const nm=[];while(j<tk.length&&FILL.has(tk[j]))j++;while(j<tk.length&&nm.length<3&&!KWMAP[tk[j]]&&!FILL.has(tk[j])&&!/^(and|then|but|و|ثم)$/.test(tk[j])&&!/^\d+$/.test(tk[j])&&!(tk[j] in NUMW)){nm.push(tk[j]);j++}if(nm.length&&!out.some(o=>o.kind===kw&&o.name===nm.join(' ')))out.push({kind:kw,name:nm.join(' ')})}return out.slice(0,3)}
+function offerList(tx){const box=$('#vadds');if(!box)return;const ar=S.lang==='ar',it=offerItems(tx),any=LISTKW.some(k=>normText(tx).some(w=>KWMAP[w]===k));box.innerHTML='';if(!any){box.classList.add('hide');return}
+ const LBL={allergy:ar?'حساسية':'allergy',med:ar?'دواء':'medicine',cond:ar?'حالة':'condition',rx:ar?'روشتة':'prescription'};
+ const note=document.createElement('div');note.className='vadd-n';note.textContent=ar?'كُتب في المربع فقط. لم يُضَف إلى القائمة.':'Written in the box only. Not added to the list.';box.appendChild(note);
+ for(const o of it){const b=document.createElement('button');b.type='button';b.className='vadd';b.dataset.k=o.kind;b.dataset.n=o.name;b.textContent=(ar?'＋ أضف ':'+ Add ')+LBL[o.kind]+': '+o.name;box.appendChild(b)}
+ box.classList.remove('hide')}
+document.addEventListener('click',e=>{const b=e.target.closest('.vadd');if(!b)return;const ar=S.lang==='ar',k=b.dataset.k,n=b.dataset.n,ok=addMed(k==='med'?'meds':k,n);const LBL={allergy:ar?'الحساسية':'allergies',med:ar?'الأدوية':'medicines',cond:ar?'الحالات':'conditions',rx:ar?'الروشتة':'the prescription'};
+ $('#vstat').textContent=ok?(ar?'أُضيف إلى ':'Added to ')+LBL[k]+': '+n:(ar?'تعذّرت الإضافة: ':'Could not add: ')+n;if(ok){b.remove();if(S.tab==='hx')renderHx();const bx=$('#vadds');if(bx&&!bx.querySelector('.vadd'))bx.classList.add('hide')}});
 function runCmd(text,fromVoice){
+ {const vb=$('#vadds');if(vb){vb.classList.add('hide');vb.innerHTML=''}}
  if(fromVoice){const dl=$('#dlg');if(dl&&!dl.classList.contains('hide')&&!dictOK($('#dI'))){$('#vstat').textContent=S.lang==='ar'?'الصوت متوقف في هذه النافذة':'Voice is off in this window';return}}
- if(fromVoice){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&(noDict(af)||/^(number|date|time|tel|email|url|password|month|week|datetime-local)$/.test(af.type||''))&&(af.tagName==='INPUT'||af.tagName==='TEXTAREA')&&!undoWord(text)&&!tabCmd(text)){$('#vstat').textContent=noDict(af)?(S.lang==='ar'?'الجرعات والأسعار تُكتب باليد':'Doses and fees are typed by hand'):(S.lang==='ar'?'اكتب هذا المربع بيدك':'Type this box by hand');return}}
- if(fromVoice){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&!noDict(af)&&(af.tagName==='TEXTAREA'||(af.tagName==='INPUT'&&/^(text|search|)$/.test(af.type||'')&&af.dataset.f!=='name')||af.id==='rcom')&&!undoWord(text)&&!tabCmd(text)){dictate(af,text);return}}
+ if(fromVoice&&!explicitCmd(text)){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&(noDict(af)||/^(number|date|time|tel|email|url|password|month|week|datetime-local)$/.test(af.type||''))&&(af.tagName==='INPUT'||af.tagName==='TEXTAREA')&&!undoWord(text)&&!tabCmd(text)){$('#vstat').textContent=noDict(af)?(S.lang==='ar'?'الجرعات والأسعار تُكتب باليد':'Doses and fees are typed by hand'):(S.lang==='ar'?'اكتب هذا المربع بيدك':'Type this box by hand');return}}
+ if(fromVoice&&!explicitCmd(text)){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&!noDict(af)&&(af.tagName==='TEXTAREA'||(af.tagName==='INPUT'&&/^(text|search|)$/.test(af.type||'')&&af.dataset.f!=='name')||af.id==='rcom')&&!undoWord(text)&&!tabCmd(text)){dictate(af,text);return}}
  {const o=(!fromVoice||/^\s*(tooth|teeth|سن|ضرس)\b/i.test(text)||(S.tab==='teeth'&&S.odoSel))?parseOdo(text):null;if(o){if(o.un.length===0||true){applyOdo(o,fromVoice);return}}}
  if(fromVoice){const u=undoWord(text);if(u){u==='undo'?voiceUndo():voiceRedo();return}}
  const tc=tabCmd(text);if(tc){S.tab=tc;render();$('#vstat').textContent=vp(fromVoice)+text+'  →  '+t(tc);return}
- const df=dictField();if(df&&fromVoice){const pa=parseCommand(text,validTooth);if(!pa.some(a=>['med','allergy','cond','rx','stop'].includes(a.t))){dictate(df,text);return}}
+ const df=dictField();if(df&&fromVoice&&!explicitCmd(text)){const pa=parseCommand(text,validTooth);if(!pa.some(a=>['stop'].includes(a.t))){dictate(df,text);return}}
  const acts=parseCommand(text,validTooth);const chips=[];
  if(fromVoice&&(isChat(text)||(!acts.length&&text.trim().split(/\s+/).length>=2))){heardAdd(text.trim());$('#vstat').textContent=vp(true)+text;return}
  for(const a of acts){switch(a.t){
