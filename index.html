@@ -192,6 +192,21 @@ body.dirty .tabs button[data-tab=hx]::after{content:"";position:absolute;top:6px
 .tabs button{position:relative}
 }
 @media(max-width:899px){#sgCard .act button{white-space:normal;max-width:100%;text-align:center;line-height:1.25;padding:8px 14px}}
+
+/* UX v4: floating liquid-glass capsule bar (matches reference) */
+@media(max-width:899px){
+:root{--navh:calc(84px + env(safe-area-inset-bottom))}
+.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:999px;min-height:66px;padding:5px;gap:2px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--card) 74%,transparent),color-mix(in srgb,var(--pri2) 30%,transparent));
+ -webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);
+ border:1px solid color-mix(in srgb,#fff 70%,transparent);
+ box-shadow:0 10px 30px rgba(16,63,64,.28),0 2px 6px rgba(16,63,64,.12),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(16,63,64,.12),inset 0 0 18px rgba(255,255,255,.25)}
+.tabs button{min-height:56px;border-radius:999px;font-size:12px;font-weight:700}
+.tabs button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--pri2) 62%,#fff),color-mix(in srgb,var(--pri2) 34%,var(--card)));border:1px solid color-mix(in srgb,#fff 75%,transparent);box-shadow:0 3px 10px rgba(16,63,64,.24),inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -2px 4px rgba(16,63,64,.12)}
+.pad{bottom:var(--navh)}
+.toast{bottom:calc(var(--navh) + 10px)}
+body.dirty .tabs button[data-tab=hx]::after{top:7px;inset-inline-end:calc(50% - 22px)}
+}
 </style>
 </head>
 <body>
