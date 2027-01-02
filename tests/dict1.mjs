@@ -75,6 +75,32 @@ for(const ar of [false,true]){const L=ar?'AR ':'EN ';const p=await mk(ar);
   ok(L+mode+' clear command text not put in box',!(await p.inputValue('#snIn')).includes(ar?'حساسية اسبرين':'allergy sulfa'),await p.inputValue('#snIn'));
  }
  ok(L+'no page errors (list)',p.errs.length===0,p.errs);}
+
+// negatives and conjunctions (phrases from the safety review), each on a fresh patient state, text box focused
+{const NEG={en:['no allergy to penicillin','not allergic to penicillin','stopped warfarin','used to take warfarin but stopped','no known allergies','no diabetes','not taking aspirin medication','condition no diabetes'],ar:['مفيش حساسية من البنسلين','مش عنده حساسية','وقف الوارفارين','مبيخدش وارفارين']};
+ const NONE={en:['allergy none','medication none','condition none'],ar:['حساسية لا يوجد','دواء مفيش']};
+ for(const ar of [false,true]){const L=ar?'AR ':'EN ';const p=await mk(ar);
+  for(const mode of ['perio','surgery']){
+   const reset=()=>p.evaluate(m=>{P().dept=m==='surgery'?'surgery':'perio';const h=hx(P());h.allergy=[];h.meds=[];h.cond=[];P().rx=[];S.tab='hx';render()},mode);
+   const cnt=()=>p.evaluate(()=>{const h=hx(P());return [h.allergy.length,h.meds.length,h.cond.length,P().rx.length]});
+   await reset();await p.waitForTimeout(300);await p.focus('#snIn');await p.mic();
+   for(const ph of NEG[ar?'ar':'en']){await p.say(ph);
+    ok(L+mode+' negative "'+ph+'": no button, nothing added, status not Added',await p.locator('#vadds .vadd').count()===0&&JSON.stringify(await cnt())==='[0,0,0,0]'&&!/Added|أُضيف/.test(await p.textContent('#vstat')),[await p.textContent('#vadds'),await cnt(),await p.textContent('#vstat')])}
+   for(const ph of NONE[ar?'ar':'en']){await p.evaluate(()=>document.activeElement.blur());await p.say(ph);const st=await p.textContent('#vstat');
+    ok(L+mode+' "'+ph+'": nothing added, says so',JSON.stringify(await cnt())==='[0,0,0,0]'&&/Nothing added|لم يُضَف/.test(st)&&await p.evaluate(()=>{const h=hx(P());return ![...h.allergy,...h.meds].some(x=>/none|يوجد|مفيش/.test(x.label))}),[await cnt(),st])}
+   // mixed Arabic / English positives offer clean separate buttons
+   await p.focus('#snIn');
+   const MIX=ar?'عنده حساسية من البنسلين ويأخذ وارفارين':'he has an allergy to penicillin and takes medication warfarin';
+   await p.say(MIX);const bt=await p.locator('#vadds .vadd').allTextContents();
+   ok(L+mode+' mixed sentence: two clean buttons (allergy + medicine)',bt.length===2&&!bt.some(x=>/وياخذ|ويأخذ|takes| and /.test(x)),bt);
+   ok(L+mode+' mixed sentence: nothing added yet',JSON.stringify(await cnt())==='[0,0,0,0]',await cnt());
+   await p.click('#vadds .vadd');await p.waitForTimeout(150);ok(L+mode+' tapping one adds only that item',(await cnt()).slice(0,2).join()==='1,0'||(await cnt()).slice(0,2).join()==='0,1',await cnt());
+   // unknown name: no button
+   await p.say(ar?'عنده حساسية من زيتسوفين':'allergy to zitsofen in the past');
+   ok(L+mode+' unrecognised name: no button',await p.locator('#vadds .vadd').count()===0,await p.textContent('#vadds'));
+  }
+  ok(L+'no page errors (negatives)',p.errs.length===0,p.errs);}
+}
 // plus menu
 {const p=await mk(false);
  ok('plus button present',await p.locator('#plusBtn').isVisible(),0);
