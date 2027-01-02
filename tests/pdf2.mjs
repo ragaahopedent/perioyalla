@@ -1,0 +1,32 @@
+// Unsaved state vs PDF with logbook pages. Only a file that can reopen the case clears "Unsaved".
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const APP=process.env.APP||'file://'+process.cwd()+'/index.html';
+const b=await chromium.launch({args:['--no-sandbox']});let fails=0;const ok=(n,c,x)=>{console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x));if(!c)fails++};
+for(const ar of [false,true]){const L=ar?'AR ':'EN ';
+ const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+ await p.goto(APP);await p.waitForTimeout(600);await p.evaluate(()=>{REALCFG.pwDefault=false});
+ await p.click('#pNew');await p.fill('#dI','Ab Cd');await p.click('#dOk');if(ar)await p.click('#bLang');await p.waitForTimeout(300);
+ const dirty=()=>p.evaluate(()=>S.snap[P().id]!==fp(P())?1:0);
+ const run=async pages=>{await p.evaluate(x=>{S.pages=x},pages);const dls=[];const h=d=>dls.push(d.suggestedFilename());p.on('download',h);
+  await p.evaluate(()=>{setTimeout(()=>savePdfFor(P()),0)});await p.waitForTimeout(400);await p.click('#dOk');await p.waitForTimeout(1200);
+  if(await p.evaluate(()=>document.querySelector('#dlg').open&&!document.querySelector('#pgSel')))await p.click('#dOk');
+  await p.waitForTimeout(4500);p.off('download',h);return dls};
+ await p.evaluate(()=>{const q=P();q.hist=q.hist||{};});await p.evaluate(()=>{P().name=P().name+' x';save()});
+ ok(L+'start: case is unsaved',await dirty()===1,await dirty());
+ let d=await run(['lbreq']);
+ ok(L+'logbook-only PDF: 1 file',d.length===1,d);
+ ok(L+'logbook-only PDF: case STILL unsaved',await dirty()===1,await dirty());
+ ok(L+'logbook-only toast says case not saved',await p.evaluate(()=>/NOT saved|لم تُحفظ/.test(document.querySelector('#toast,.toast')?.textContent||'')),await p.evaluate(()=>document.querySelector('#toast,.toast')?.textContent));
+ d=await run(['rep','lbreq']);
+ ok(L+'mixed: two files, case one reopens',d.length===2&&d.some(n=>/-logbook\.pdf$/.test(n))&&d.some(n=>!/-logbook/.test(n)),d);
+ ok(L+'mixed: case now saved',await dirty()===0,await dirty());
+ await p.evaluate(()=>{P().name=P().name+' y';save()});
+ ok(L+'changed again: unsaved',await dirty()===1,0);
+ d=await run(['rep','risk']);
+ ok(L+'case-only: 1 file, saved',d.length===1&&await dirty()===0,d);
+ await p.evaluate(()=>{P().name=P().name+' z';save()});
+ await p.evaluate(()=>{S.pages=['rep']});await p.evaluate(()=>{setTimeout(()=>exportImages(P(),'png'),0)});await p.waitForTimeout(400);await p.click('#dOk');await p.waitForTimeout(3000);
+ ok(L+'pictures do not clear Unsaved',await dirty()===1,0);
+ ok(L+'no page errors',p.errs.length===0,p.errs);
+ await ctx.close()}
+await b.close();console.log(fails?fails+' FAILED':'ALL PASS');process.exit(fails?1:0);
