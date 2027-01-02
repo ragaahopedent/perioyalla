@@ -165,6 +165,22 @@ section.show,#chartTab:not(.hide),#riskTab:not(.hide),#repTab:not(.hide){animati
 #pgSel{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.pgRow{display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;cursor:pointer;margin:0}.pgRow input{width:24px;height:24px;flex:none;margin:0;padding:0}.pgRow:has(input:checked){background:var(--tint);border-color:#156B58}
 #printArea{display:none}@media print{@page{margin:6mm}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important}#printArea img{display:block;width:100%;page-break-after:always;break-after:page}#printArea img:last-child{page-break-after:auto}}
 .sga{border-left:5px solid #b91c1c;background:#fef2f2;color:#7f1d1d;padding:8px 10px;margin:6px 0;border-radius:6px;font-size:14px}.sga.redo{background:#fff;border:2px solid #b91c1c;border-left-width:6px;color:#7f1d1d}.sgd{color:#b91c1c;font-weight:700;font-size:13px;margin:2px 0 6px}.sga.ok{border-color:#6b7280;background:#f3f4f6;color:#374151}.sga.amber{border-color:#b45309;background:#fffbeb;color:#78350f}.sga small{opacity:.85}.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}.phi img{width:100%;height:100px;object-fit:cover;border-radius:6px;cursor:zoom-in}.phi select,.phi button{width:100%;margin-top:4px}.btnl{display:inline-block;cursor:pointer}
+
+/* UX v3: bottom navigation on phones (thumb reach), keypad docks above it */
+@media(max-width:899px){
+:root{--navh:calc(62px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:4px 6px max(4px,env(safe-area-inset-bottom));gap:0;min-height:62px;z-index:40;-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:0 -6px 22px rgba(16,63,64,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+.tabs button{min-height:52px;font-size:12px;justify-content:center;white-space:nowrap}
+body{padding-bottom:var(--navh)}
+.pad{bottom:var(--navh);margin-bottom:0}
+.toast{bottom:calc(var(--navh) + 14px)}
+.voice{top:0}
+body:not([data-tab=chart]) .voice{position:static}
+header{gap:6px;padding-inline:10px}header .logo{min-width:0;flex:1 1 auto}header .logo img{max-width:100%;height:32px;width:auto;object-fit:contain}
+header .hb{padding:6px 10px;font-size:14px;flex:none;min-height:40px}
+.keys button{min-height:44px;padding:0}
+#acts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#acts::-webkit-scrollbar{display:none}#acts button{flex:none}
+}
 </style>
 </head>
 <body>
@@ -17853,7 +17869,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function render(){{if(S.snPrev&&S.snPrev.pid!==S.cur)S.snPrev=null;const h=$('#hdAge'),pp=P();if(h&&document.activeElement!==h){ageSync(pp);h.value=pp.age||'';h.placeholder=S.lang==='ar'?'العمر':'Age'}}if(S.heardFor!==S.cur){S.heard=[];S.heardFor=S.cur;UL=[];UR=[];heardUI();redoUI()}applyCF();$('#cfPdf').innerHTML=ic('down')+' PDF'+(dirtyList().some(x=>!x.sample)?' ●':'');$('#cfBtn').innerHTML=(S.cfOpen?'▲ ':ic('menu')+' ')+esc(P().name||'—')+' · '+(S.lang==='ar'?'القائمة':'Menu');banner();applyLogo();$('#vcmd').placeholder=t('cmd');wakeUI();
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  $('#bLang').textContent=S.lang==='ar'?'English':'عربي';$('#bNum').textContent=S.num==='FDI'?'FDI':'Universal';
- {const TI={hx:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/>',chart:'<path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/>',teeth:'<path d="M7 4c-2.2 0-3.5 1.8-3.5 4 0 2.5 1 3.5 1.5 6 .4 2.4.8 6 2.4 6 1.4 0 1.3-4 3.6-4s2.2 4 3.6 4c1.6 0 2-3.600 2.400-6 .5-2.500 1.500-3.500 1.500-6 0-2.200-1.300-4-3.500-4-1.500 0-2.200.8-4 .8S8.500 4 7 4z"/>',rep:'<path d="M6 3.500h9l3.500 3.500v13.500H6zM14.500 3.500V7H18M9 12h6M9 16h6"/>'};document.querySelectorAll('.tabs button').forEach(b=>{const k=b.dataset.tab;b.innerHTML=(TI[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[k]+'</svg>':'')+'<span>'+esc(t(k))+'</span>';b.classList.toggle('on',k===S.tab)})}
+ {const TI={hx:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/>',chart:'<path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/>',teeth:'<path d="M7 4c-2.2 0-3.5 1.8-3.5 4 0 2.5 1 3.5 1.5 6 .4 2.4.8 6 2.4 6 1.4 0 1.3-4 3.6-4s2.2 4 3.6 4c1.6 0 2-3.600 2.400-6 .5-2.500 1.500-3.500 1.500-6 0-2.200-1.300-4-3.500-4-1.500 0-2.200.8-4 .8S8.500 4 7 4z"/>',rep:'<path d="M6 3.500h9l3.500 3.500v13.500H6zM14.500 3.500V7H18M9 12h6M9 16h6"/>'};document.querySelectorAll('.tabs button').forEach(b=>{const k=b.dataset.tab;b.setAttribute('aria-label',t(k));b.innerHTML=(TI[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[k]+'</svg>':'')+'<span>'+esc(k==='teeth'?(S.lang==='ar'?'الأسنان':'Teeth'):t(k))+'</span>';b.classList.toggle('on',k===S.tab)})}
  ['chart','teeth','hx','risk','rep'].forEach(x=>$('#'+x+'Tab').classList.toggle('hide',x!==S.tab));
  {const ar=S.lang==='ar',L={pScan:ic('cam')+(ar?' مسح':' Scan'),pImp:ic('up')+(ar?' فتح':' Open'),pExp:ic('down')+(ar?' حفظ PDF':' Save PDF'),pBk:ic('save')+(ar?' ملف نسخة احتياطية':' Backup file'),pNew:ar?'＋ حالة جديدة':'＋ New case',pDel:ic('trash')+(ar?' حذف الحالة':' Delete case'),pMoreB:ar?'⋯ المزيد':'⋯ More'};for(const k in L)$('#'+k).innerHTML=L[k];$('#pImp').title=ar?'فتح حالة محفوظة (PDF أو ملف)':'Open a saved case (PDF or backup file)'}
  $('#pSel').innerHTML=S.patients.map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${esc(p.name||'—')}</option>`).join('');
@@ -17906,17 +17922,18 @@ function renderChart(){
   const surf=cur.sf?(cur.t<30?(ar?'حنكي':'Palatal'):(ar?'لساني':'Lingual')):(ar?'شفوي/دهليزي':'Buccal'),lt=P().teeth[ls.t],lv=S.mode==='PD'?lt.pd[ls.sf][ls.k]:lt.rec[ls.sf][ls.k];
   $('#curRead').innerHTML=`<div class="cr1"><b>${lab(cur.t)}</b><span>${surf} · ${sites[cur.k]}</span><em>${S.mode==='PD'?t('pd'):t('rec')}</em><small>${ar?'آخر':'Last'} ${lab(ls.t)}: ${lv==null?'—':lv}</small><button data-a="undo" class="cr-undo">${ic('undo')} ${ar?'تراجع':'Undo'}</button></div>`}
  // keys + actions
- $('#keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<button data-v="${v}" class="${v==0?'':v<=3?'g':v==4?'a':'r'}">${v}</button>`).join('')+`<button data-v="-1" style="background:#e9d5ff">±</button>`+`<button data-a="nextt" style="background:#e2e8f0" aria-label="next tooth">'+ic('next')+'</button>`;
+ $('#keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<button data-v="${v}" class="${v==0?'':v<=3?'g':v==4?'a':'r'}">${v}</button>`).join('')+`<button data-v="-1" style="background:#e9d5ff">±</button>`+`<button data-a="nextt" style="background:#e2e8f0" aria-label="next tooth">${ic('next')}</button>`;
  const tl=p.teeth[ls.t];
  $('#acts').innerHTML=[['mode',S.mode,S.mode==='PD'?'on':''],['newv',''+t('newv'),''],['read',ic('vol')+' '+t('read'),S.readback?'on':''],['bop',t('bop'),''],['plq',t('plq'),''],['sup',t('sup'),''],['furc',t('furc')+' '+(tl.furc[ls.sf]||''),tl.furc[ls.sf]?'on':''],['mob',t('mob')+' '+(tl.mob||''),tl.mob?'on':''],['miss',t('miss'),tl.miss?'on':''],['imp',t('imp'),tl.imp?'on':''],['back','◀',''],['next','▶','']]
   .map(([a,l,c])=>`<button data-a="${a}" class="${c}">${a==='mode'?(S.mode==='PD'?t('pd'):t('rec'))+' '+ic('swap'):l}</button>`).join('');
  requestAnimationFrame(fitChart);
 }
 const wide=()=>matchMedia('(min-width:900px)').matches;
-function stickyBottom(){let b=0;for(const e of [document.querySelector('.tabs'),document.querySelector('.voice')]){if(e&&e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom)}return b}
+function stickyBottom(){let b=0;for(const e of [botNav()?null:document.querySelector('.tabs'),document.querySelector('.voice')]){if(e&&e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom)}return b}
+function botNav(){const n=document.querySelector('.tabs');return !!n&&getComputedStyle(n).position==='fixed'}
 function fitChart(){if(S.tab!=='chart')return;const w=$('#cwrap'),pad=document.querySelector('.pad');if(!w||!pad)return;
- document.documentElement.style.setProperty('--th',document.querySelector('.tabs').offsetHeight+'px');
- const sb=stickyBottom(),padH=wide()?0:pad.offsetHeight,avail=innerHeight-sb-padH-14;
+ document.documentElement.style.setProperty('--th',botNav()?'0px':document.querySelector('.tabs').offsetHeight+'px');
+ const sb=stickyBottom(),padH=wide()?0:pad.offsetHeight+(botNav()?document.querySelector('.tabs').offsetHeight:0),avail=innerHeight-sb-padH-14;
  w.style.maxHeight=Math.max(200,avail)+'px';
  // bring the chart window into view above the keypad
  let r=w.getBoundingClientRect(),lim=innerHeight-padH-6;
@@ -19034,7 +19051,7 @@ function surgApply(){const root=$('#hxTab');if(!root)return;const p=P(),on=isSur
  const tmp=document.createElement('div');tmp.innerHTML=pasteHTML()+surgHTML(p)+photoHTML();while(tmp.lastElementChild)root.insertBefore(tmp.lastElementChild,root.firstChild);
  if(on){const med=($('#inMed')||{}).closest&&$('#inMed').closest('.card'),al=($('#inAl')||{}).closest&&$('#inAl').closest('.card');const sg=$('#sgCard');if(al)root.insertBefore(al,sg.nextSibling);if(med)root.insertBefore(med,sg.nextSibling)}}
 (function(){const _h=renderHx;renderHx=function(){_h.apply(this,arguments);if(S.tab==='hx'&&$('#riskTab')){$('#riskTab').classList.remove('hide');renderRisk()}surgApply()};
- const _r=render;render=function(){const p=P();if(isSurg(p)&&S.tab==='chart')S.tab='hx';if(S.tab==='risk'){S.tab='hx';S.toRisk=1}_r.apply(this,arguments);{const bs=$('#bSg');if(bs){const on=isSurg(p),ar=S.lang==='ar';bs.textContent=ar?'جراحة':'Surgery';bs.setAttribute('aria-pressed',on);bs.style.cssText=on?'background:#c0392b;color:#fff;font-weight:700':''}}document.querySelectorAll('.tabs button').forEach(b=>{b.style.display=((b.dataset.tab==='chart'&&isSurg(p))||b.dataset.tab==='risk')?'none':''});if(S.toRisk){S.toRisk=0;const r=$('#rkCard')||$('#riskTab');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),50)}}})();
+ const _r=render;render=function(){const p=P();document.body.dataset.tab=S.tab;if(isSurg(p)&&S.tab==='chart')S.tab='hx';if(S.tab==='risk'){S.tab='hx';S.toRisk=1}_r.apply(this,arguments);{const bs=$('#bSg');if(bs){const on=isSurg(p),ar=S.lang==='ar';bs.textContent=ar?'جراحة':'Surgery';bs.setAttribute('aria-pressed',on);bs.style.cssText=on?'background:#c0392b;color:#fff;font-weight:700':''}}document.querySelectorAll('.tabs button').forEach(b=>{b.style.display=((b.dataset.tab==='chart'&&isSurg(p))||b.dataset.tab==='risk')?'none':''});if(S.toRisk){S.toRisk=0;const r=$('#rkCard')||$('#riskTab');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),50)}}})();
 document.addEventListener('click',e=>{const m=e.target.closest('[data-sgm="1"]');if(m){const p=P();p.dept=isSurg(p)?'perio':'surgery';save();render();return}
  const v=e.target.closest('[data-phv]');if(v){const x=(S.photos[S.cur]||[])[+v.dataset.phv];if(!x)return;const o=document.createElement('div');o.id='phView';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom';o.innerHTML=`<img src="${x.url}" style="max-width:100%;max-height:100%;touch-action:pinch-zoom"><button style="position:absolute;top:12px;right:12px;padding:10px 16px;font-weight:700">✕</button>`;o.onclick=()=>o.remove();document.body.appendChild(o);return}
  const d=e.target.closest('[data-phd]');if(d){const a=S.photos[S.cur]||[],x=a.splice(+d.dataset.phd,1)[0];if(x)URL.revokeObjectURL(x.url);renderHx();return}});
