@@ -27,6 +27,8 @@ for(const ar of [false,true]){const L=ar?'AR ':'EN ';
  await p.click('#dNo');await p.waitForTimeout(300);
  ok(L+'cancel keeps the warning',await p.evaluate(()=>(S.imgLost||{})[P().id])===1,0);
  ok(L+'no page errors',p.errs.length===0,p.errs);
+ // stored records are not readable JPEG, and the key is not in the database
+ ok(L+'records are encrypted',await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('rc_img',1);q.onsuccess=()=>{const g=q.result.transaction('c').objectStore('c').getAll();g.onsuccess=()=>{const x=g.result;r(x.every(y=>y.ct&&y.iv&&!y.img&&!JSON.stringify(Array.from(new Uint8Array(y.ct))).includes('255,216,255')&&!/data:image/.test(String(y.ct))))&&!!sessionStorage.getItem('rc_ik')}}})),0);
  // a new session (new token) deletes the old pictures
  await p.evaluate(()=>{sessionStorage.setItem('rc_tok','other')});await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('rc_img',1);q.onsuccess=()=>{const t=q.result.transaction('c','readwrite');t.objectStore('c').put({id:'old',tok:'zzz',img:[]});t.oncomplete=()=>r()}}));await p.reload();await p.waitForTimeout(1500);
  ok(L+'old-session pictures are deleted',await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('rc_img',1);q.onsuccess=()=>{const g=q.result.transaction('c').objectStore('c').getAll();g.onsuccess=()=>r(g.result.length)}}))===0,0);
