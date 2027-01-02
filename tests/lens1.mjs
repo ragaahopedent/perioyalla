@@ -1,0 +1,12 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const b=await chromium.launch({args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:420,height:900},permissions:['clipboard-read','clipboard-write']});
+const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(600);
+await p.click('#pNew');await p.fill('#dI','L');await p.click('#dOk');await p.waitForTimeout(300);
+console.log(await p.getAttribute('#lensGo','href'),await p.getAttribute('#lensGo','target'),await p.getAttribute('#lensGo','rel'));
+const nreq=[];p.on('request',r=>{if(!r.url().startsWith('file:')&&!r.url().startsWith('data:')&&!r.url().startsWith('blob:'))nreq.push(r.url())});
+await p.evaluate(()=>navigator.clipboard.writeText('Xarelto 20 mg and Plavix 75'));
+await p.click('[data-phclip]');await p.waitForTimeout(400);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('#pasteCard label')].map(x=>x.textContent.trim())),'net',nreq,errs);
+await p.screenshot({path:'/tmp/shots-paste-lens.png'});await b.close();

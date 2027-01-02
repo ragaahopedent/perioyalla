@@ -1,0 +1,370 @@
+[
+[
+"tooth 36 extracted",
+[
+"36: extracted"
+],
+[]
+],
+[
+"36 extracted due to caries",
+[
+"36: extracted",
+"reason Caries"
+],
+[]
+],
+[
+"tooth 46 and 47 extracted",
+[
+"46: extracted",
+"47: extracted"
+],
+[]
+],
+[
+"45 to 47 extracted",
+[
+"45: extracted",
+"46: extracted",
+"47: extracted"
+],
+[]
+],
+[
+"tooth 18 needs extraction",
+[
+"18: extraction planned"
+],
+[
+"18: extracted"
+]
+],
+[
+"tooth 18 planned extraction and 28 impacted",
+[
+"18: extraction planned",
+"28: impacted"
+],
+[]
+],
+[
+"tooth 36 extracted surgically",
+[
+"36: surgical"
+],
+[
+"36: simple"
+]
+],
+[
+"tooth 36 simple extraction",
+[
+"36: simple"
+],
+[
+"36: surgical"
+]
+],
+[
+"36 extracted with dissolving stitches",
+[
+"dissolving stitches"
+],
+[]
+],
+[
+"36 extracted no stitches",
+[
+"no stitches"
+],
+[]
+],
+[
+"36 extracted with sutures",
+[
+"stitches mentioned"
+],
+[]
+],
+[
+"36 extracted needs removable partial denture",
+[
+"replacement Removable partial denture"
+],
+[]
+],
+[
+"36 extracted, rpd, kennedy class III",
+[
+"Removable partial denture",
+"Kennedy class III"
+],
+[]
+],
+[
+"36 and 46 extracted, complete denture after healing",
+[
+"replacement Complete denture",
+"timing after healing"
+],
+[]
+],
+[
+"36 extracted, fixed bridge",
+[
+"replacement"
+],
+[]
+],
+[
+"46 extracted, implant planned after healing",
+[
+"replacement Implant"
+],
+[]
+],
+[
+"55 extracted primary tooth, space maintainer",
+[
+"55: extracted",
+"Space maintainer"
+],
+[]
+],
+[
+"35 yo female",
+[
+"Age: 35",
+"Sex: female"
+],
+[]
+],
+[
+"age 6",
+[
+"Age: 6"
+],
+[]
+],
+[
+"12 yo boy tooth 55 extracted",
+[
+"Age: 12",
+"Sex: male",
+"55: extracted"
+],
+[]
+],
+[
+"male 62 years old, diabetic",
+[
+"Age: 62",
+"Sex: male",
+"Condition: Diabetes"
+],
+[]
+],
+[
+"no diabetes, hypertension",
+[
+"Condition: High blood pressure"
+],
+[
+"Diabetes"
+]
+],
+[
+"asthma and epilepsy",
+[
+"Condition: Asthma",
+"Condition: Epilepsy"
+],
+[]
+],
+[
+"patient is pregnant",
+[
+"Condition: Pregnant"
+],
+[]
+],
+[
+"on warfarin",
+[
+"Medicine: Warfarin"
+],
+[]
+],
+[
+"allergic to amoxicillin",
+[
+"Allergy: Amoxicillin"
+],
+[
+"Medicine"
+]
+],
+[
+"allergic to penicillin",
+[
+"Allergy mentioned: penicillin"
+],
+[]
+],
+[
+"no swelling, tooth 36 extracted",
+[
+"36: extracted"
+],
+[
+"Swelling"
+]
+],
+[
+"mild swelling after extraction",
+[
+"Finding today: Swelling"
+],
+[]
+],
+[
+"fever and pus, swelling",
+[
+"Fever",
+"Pus",
+"Swelling"
+],
+[]
+],
+[
+"trismus",
+[
+"Mouth opening limited"
+],
+[]
+],
+[
+"bleeding ongoing after extraction",
+[
+"Bleeding that continues"
+],
+[]
+],
+[
+"no bleeding disorder",
+[],
+[
+"Bleeding that continues",
+"Bleeding disorder"
+]
+],
+[
+"dry socket suspected, exposed bone",
+[
+"Exposed bone"
+],
+[]
+],
+[
+"tooth 16 caries DO finding",
+[
+"16: Caries"
+],
+[]
+],
+[
+"ورم بسيط",
+[
+"Swelling"
+],
+[]
+],
+[
+"ضرس 36 اتخلع",
+[
+"36: extracted"
+],
+[]
+],
+[
+"ضرس 36 اتخلع، محتاج طقم جزئي",
+[
+"36: extracted",
+"Removable partial denture"
+],
+[]
+],
+[
+"مريض 40 سنة ضغط عالي",
+[
+"Age: 40",
+"High blood pressure"
+],
+[]
+],
+[
+"مفيش ورم",
+[],
+[
+"Swelling"
+]
+],
+[
+"not allergic to amoxicillin",
+[],
+[
+"Allergy"
+]
+],
+[
+"no allergy to penicillin",
+[],
+[
+"Allergy mentioned"
+]
+],
+[
+"patient cannot open mouth fully",
+[
+"Mouth opening limited"
+],
+[]
+],
+[
+"limited mouth opening and swelling",
+[
+"Mouth opening limited",
+"Swelling"
+],
+[]
+],
+[
+"difficulty breathing",
+[
+"Trouble breathing"
+],
+[]
+],
+[
+"cannot swallow saliva",
+[
+"Cannot swallow saliva"
+],
+[]
+],
+[
+"كوبري ثابت بدل ضرس 36 اتخلع",
+[
+"Fixed bridge"
+],
+[]
+],
+[
+"ضرس 46 اتخلع، تركيبه ثابته",
+[
+"Fixed bridge"
+],
+[]
+]
+]

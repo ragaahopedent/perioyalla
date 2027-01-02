@@ -1,0 +1,21 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:430,height:1000}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Sg');await p.click('#dOk');await p.waitForTimeout(200);
+console.log('tabs',await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].map(b=>b.dataset.tab+':'+(b.style.display||'show')).join(' ')));
+await p.click('[data-sgm]');await p.waitForTimeout(300);
+console.log('dept',await p.evaluate(()=>P().dept),'tabs',await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].map(b=>b.dataset.tab+':'+(b.style.display||'show')).join(' ')));
+console.log('order',await p.evaluate(()=>[...document.querySelectorAll('#hxTab > .card')].slice(0,4).map(c=>(c.querySelector('h3')||{}).textContent||c.id)));
+console.log('no history',await p.locator('.sga').allInnerTexts());
+await p.evaluate(()=>{addMed('meds','warfarin');addMed('meds','metronidazole');addMed('meds','Zzzdrug');addMed('allergy','penicillin');renderHx()});await p.waitForTimeout(300);
+console.log((await p.locator('.sga').allInnerTexts()).map(x=>x.slice(0,150)));
+// photos
+fs.writeFileSync('/tmp/t.png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64'));
+await p.setInputFiles('#phCard input[data-ph]:not([capture])','/tmp/t.png');await p.waitForTimeout(300);
+console.log('photos',await p.locator('.phi').count());await p.click('[data-phv="0"]');console.log('viewer',await p.locator('#phView').count());await p.click('#phView');
+await p.screenshot({path:'/tmp/shots-surgery-mode.png'});
+await p.click('[data-gnext]');await p.waitForTimeout(200);console.log('next tab',await p.evaluate(()=>S.tab));
+await p.click('.tabs button[data-tab=hx]');await p.click('[data-sgm]');await p.waitForTimeout(200);console.log('back',await p.evaluate(()=>P().dept),await p.locator('.sga').count());
+console.log(errs);await b.close();

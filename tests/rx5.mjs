@@ -1,0 +1,11 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Rx');await p.click('#dOk');
+await p.click('.tabs button[data-tab=teeth]');await p.waitForTimeout(200);await p.click('[data-rxadd]');
+await p.focus('[data-rxl=dose]');await p.evaluate(()=>runCmd('five hundred 500',true));
+console.log('dose',JSON.stringify(await p.inputValue('[data-rxl=dose]')),await p.textContent('#vstat'));
+await p.focus('[data-rxl=note]');await p.evaluate(()=>runCmd('hello',true));console.log('note',JSON.stringify(await p.inputValue('[data-rxl=note]')));
+await p.click('.tabs button[data-tab=hx]');await p.waitForTimeout(200);await p.focus('#snIn');await p.evaluate(()=>runCmd('tooth 36 extracted',true));console.log('sn',await p.inputValue('#snIn'));
+console.log(errs);await b.close();

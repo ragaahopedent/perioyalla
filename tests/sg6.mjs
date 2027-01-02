@@ -1,0 +1,10 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:430,height:1100}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Sg');await p.click('#dOk');await p.waitForTimeout(200);await p.click('[data-sgm]');await p.waitForTimeout(200);
+await p.evaluate(()=>{for(const m of ['warfarin','Plavix','aspirin','Xarelto','Fosamax','ibuprofen','Prolia','Zzzmed'])addMed('meds',m);renderHx();scrollTo(0,0)});await p.waitForTimeout(300);
+console.log((await p.locator('.sga').allInnerTexts()).map(x=>x.replace(/\n/g,' ').slice(0,110)));
+await p.screenshot({path:'/tmp/shots-surgery-rules.png'});
+console.log('tabs',await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].filter(b=>b.style.display!=='none').map(b=>b.textContent)));
+console.log(errs);await b.close();

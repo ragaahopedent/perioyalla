@@ -1,0 +1,10 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:420,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+const buf=[...fs.readFileSync('/tmp/enc.pdf')];
+p.evaluate(async(a)=>{await importFile(new File([new Uint8Array(a)],'x.pdf',{type:'application/pdf'}))},buf).catch(()=>{});
+await p.waitForFunction(()=>!document.querySelector('#dlg').classList.contains('hide'));console.log('asks',await p.textContent('#dT'));
+await p.fill('#dI','pw123');await p.click('#dOk');await p.waitForTimeout(1500);
+console.log('patients',await p.evaluate(()=>S.patients.map(x=>x.name)),errs);await b.close();

@@ -1,0 +1,20 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const b=await chromium.launch({args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:430,height:1000},acceptDownloads:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const posts=[];await c.route('https://script.google.com/**',r=>{posts.push(r.request().postData());r.fulfill({status:200,body:'ok'})});
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Secret');await p.click('#dOk');await p.waitForTimeout(300);
+const send=async(t)=>{await p.locator('#pasteCard .rptb').click();await p.fill('#dI',t);await p.click('#dOk');await p.waitForTimeout(150);if(!(await p.locator('#dlg').isVisible()))return 'limit reached (no dialog)';const m=await p.textContent('#dM');await p.click('#dOk');await p.waitForTimeout(250);return m.replace(/\n/g,' | ').slice(-150)};
+console.log(await send('no address yet'));console.log('kept',await p.evaluate(()=>slLoad().q.length));
+await p.evaluate(()=>{const c=slLoad();c.url='https://script.google.com/macros/s/AKT/exec';c.site='A';slSave();slFlush()});await p.waitForTimeout(500);console.log('flushed',posts.length,'queue',await p.evaluate(()=>slLoad().q.length));
+for(let i=0;i<5;i++)await send('r'+i);console.log('posts after 6 tries',posts.length,'(limit 5/day)');
+console.log('no address in page',!(await p.content()).includes('@gmail'));
+// supervisor mail
+await p.click('.tabs button[data-tab=rep]');await p.waitForTimeout(300);await p.selectOption('#lbSel','req');await p.waitForTimeout(300);
+await p.evaluate(async()=>{lbLoad();LB.pin={s:'x',h:await sha('x0000')}});await p.fill('#lbPin','0000');await p.click('[data-lb=unlock]');await p.waitForTimeout(400);
+await p.fill('#lbMail','sup@example.org');await p.click('[data-lb=mailsave]');console.log('stored',await p.evaluate(()=>localStorage.getItem('rc_sm')));
+const before=posts.length;p.click('[data-lb=mail]');await p.waitForFunction(()=>!document.querySelector('#dlg').classList.contains('hide'));console.log('warn',(await p.textContent('#dM')).slice(0,60));
+const dl=p.waitForEvent('download',{timeout:15000}).catch(()=>null);await p.click('#dOk');const d=await dl;console.log('pdf saved',d&&d.suggestedFilename());
+await p.waitForTimeout(500);console.log('email in any post',posts.slice(before).join().includes('sup@example'),posts.join().includes('sup@example'));
+console.log(errs);await b.close();

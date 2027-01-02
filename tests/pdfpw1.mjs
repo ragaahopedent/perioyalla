@@ -1,0 +1,13 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:420,height:900},acceptDownloads:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Sara Ahmed');await p.click('#dOk');await p.waitForTimeout(300);
+const dp=p.waitForEvent('download',{timeout:30000});
+p.evaluate(()=>savePdfFor(P(),['rep']));await p.waitForFunction(()=>!document.querySelector('#dlg').classList.contains('hide'),null,{timeout:20000});
+await p.fill('#dI','pw123');await p.click('#dOk');
+const dl=await dp;const t=fs.readFileSync(await dl.path(),'latin1');console.log(dl.suggestedFilename(),'enc marker',/%PERIOYALLA:/.test(t));
+const m=t.match(/%PERIOYALLA:([A-Za-z0-9+\/=]+)/);const j=Buffer.from(m[1],'base64').toString();console.log('json is encrypted',j.includes('"salt"'),'has name',j.includes('Sara'));
+fs.writeFileSync('/tmp/enc.pdf',fs.readFileSync(await dl.path()));
+console.log(errs);await b.close();

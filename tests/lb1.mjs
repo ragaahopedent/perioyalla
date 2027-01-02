@@ -1,0 +1,33 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const b=await chromium.launch({args:['--no-sandbox']});
+const ctx=await b.newContext({viewport:{width:430,height:900},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Lb');await p.click('#dOk');await p.click('.tabs button[data-tab=rep]');await p.waitForTimeout(300);
+await p.selectOption('#lbSel','req');await p.waitForTimeout(200);
+await p.fill('#lbIntern','Test Intern');await p.dispatchEvent('#lbIntern','change');
+await p.click('[data-lb=add]');await p.waitForTimeout(200);
+await p.fill('[data-f=t]','36');await p.dispatchEvent('[data-f=t]','change');await p.waitForTimeout(150);
+await p.fill('[data-f=pt]','29001010100000 Made Up');await p.dispatchEvent('[data-f=pt]','change');
+await p.fill('[data-f=dx]','Non-restorable, dismissed');await p.dispatchEvent('[data-f=dx]','change');await p.waitForTimeout(150);
+await p.check('[data-f=reg]');await p.waitForTimeout(150);
+await p.evaluate(async()=>{lbLoad();const sl='test-salt';LB.pin={s:sl,h:await sha(sl+'4321')}});
+await p.fill('#lbPin','4321');await p.click('[data-lb=unlock]');await p.waitForTimeout(300);
+console.log('unlocked',await p.evaluate(()=>S.lbU));
+await p.fill('#lbSup','Dr Test Super');await p.dispatchEvent('#lbSup','change');
+await p.click('[data-lb=sign]');await p.waitForTimeout(400);console.log('badge',await p.locator('.lbok').allInnerTexts());
+await p.fill('[data-f=t]','37');await p.dispatchEvent('[data-f=t]','change');await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(700);console.log('after edit',await p.locator('.lbbad').count());
+await p.click('[data-lb=sign]');await p.waitForTimeout(300);
+await p.click('[data-lb=lock]');await p.waitForTimeout(300);console.log('locked field disabled',await p.locator('[data-f=t]').isDisabled());
+// wrong pin
+await p.fill('#lbPin','0000');await p.click('[data-lb=unlock]');await p.waitForTimeout(200);console.log('wrong pin unlocked?',await p.evaluate(()=>!!S.lbU));
+const ls=await p.evaluate(()=>localStorage.getItem('rc_lb'));console.log('ls has ID?',ls.includes('29001010100000'),'has name?',ls.includes('Made Up'));
+const dl=p.waitForEvent('download',{timeout:6000}).catch(()=>null);await p.click('[data-lb=pdf]');const d=await dl;console.log('pdf',!!d);
+if(d){await d.saveAs('/tmp/lb.pdf');const t=(await import('fs')).readFileSync('/tmp/lb.pdf','latin1');console.log('embeds case',t.includes('PERIOYALLA:'))}
+const url=await p.evaluate(async()=>(await lbDraw('req'))[0].toDataURL('image/png'));(await import('fs')).writeFileSync('/tmp/shots-logbook-req.png',Buffer.from(url.split(',')[1],'base64'));
+await p.selectOption('#lbSel','att');await p.waitForTimeout(200);await p.click('[data-lb=add]');await p.waitForTimeout(150);await p.fill('[data-f=role]','Observer');await p.dispatchEvent('[data-f=role]','change');
+const u2=await p.evaluate(async()=>(await lbDraw('att'))[0].toDataURL('image/png'));(await import('fs')).writeFileSync('/tmp/shots-logbook-att.png',Buffer.from(u2.split(',')[1],'base64'));
+await p.screenshot({path:'/tmp/shots-logbook-card.png'});
+await p.reload();await p.waitForTimeout(400);console.log('persist rows',await p.evaluate(()=>{lbLoad();return LB.req.length+'/'+LB.att.length+' intern '+LB.intern}));
+const forged=await p.evaluate(async()=>{lbLoad();const r=LB.req[0];r.s={by:'Dr Fake',at:'2027-01-01',h:await sha(lbBody('req',r))};return await lbStat('req',r)});console.log('forged sig status',forged);
+console.log('bad date',await p.evaluate(()=>lbClean({req:[{d:'2026-13-99'}]}).req[0].d===''),'backup no pin',await p.evaluate(()=>JSON.stringify(Object.assign({},LB,{pin:null})).includes('"pin":null')));
+console.log('hscroll',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),errs);await b.close();

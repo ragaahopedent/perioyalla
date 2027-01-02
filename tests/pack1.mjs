@@ -1,0 +1,11 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+import fs from 'fs';
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:430,height:1000}})).newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(800);
+await p.click('#pNew');await p.fill('#dI','Sample Pt');await p.click('#dOk');await p.waitForTimeout(300);
+const r=await p.evaluate(async()=>{S.clinic='Ragaa Dental Clinic, Cairo';S.lic='Lic 123';P().dept='surgery';lbLoad();LB.req.push({id:'a1',d:'2027-01-01',t:'36',reg:1,dx:'caries',s:null});save();
+ const sel=['rep','rx','lbreq','lbatt'];await prepare3D(P(),sel);const c=buildPageCanvases(P(),sel);return c.map(x=>x.toDataURL('image/jpeg',0.7))});
+console.log(r.length);r.forEach((d,i)=>fs.writeFileSync('/tmp/pk'+i+'.jpg',Buffer.from(d.split(',')[1],'base64')));
+console.log(errs);await b.close();

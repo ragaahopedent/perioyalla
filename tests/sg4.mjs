@@ -1,0 +1,17 @@
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const b=await chromium.launch({args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:430,height:1000}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto((process.env.APP||'file://'+process.cwd()+'/index.html')+'');await p.waitForTimeout(500);
+await p.click('#pNew');await p.fill('#dI','Sg');await p.click('#dOk');await p.waitForTimeout(200);
+await p.evaluate(()=>{const q=P();q.teeth[16].pd[0]=[5,5,5];q.teeth[16].bop[0]=[1,1,1];save()});
+await p.click('[data-sgm]');await p.waitForTimeout(200);await p.click('.tabs button[data-tab=rep]');await p.waitForTimeout(400);
+console.log('table',await p.locator('#rep table.rc').count(),'dx chip',await p.locator('#rep .chip').count(),'msum',await p.locator('#rep .msum').count(),'meta',(await p.locator('#rep .meta').allInnerTexts()));
+console.log('comments',JSON.stringify(await p.evaluate(()=>P().comments)));
+console.log('summary',JSON.stringify(await p.evaluate(()=>summaryText())).slice(0,200));
+const h=await p.evaluate(()=>drawCanvas().height);console.log('canvas h surg',h);
+console.log('readings kept',await p.evaluate(()=>JSON.stringify(P().teeth[16].pd[0])));
+await p.evaluate(()=>{const u=URL.createObjectURL;});
+const url=await p.evaluate(()=>drawCanvas().toDataURL('image/png'));(await import('fs')).writeFileSync('/tmp/shots-surgery-report.png',Buffer.from(url.split(',')[1],'base64'));
+await p.click('.tabs button[data-tab=hx]');await p.click('[data-sgm]');await p.waitForTimeout(200);await p.click('.tabs button[data-tab=rep]');await p.waitForTimeout(300);
+console.log('back to perio: table',await p.locator('#rep table.rc').count(),'canvas h',await p.evaluate(()=>drawCanvas().height),'readings',await p.evaluate(()=>JSON.stringify(P().teeth[16].pd[0])));
+console.log(errs);await b.close();
