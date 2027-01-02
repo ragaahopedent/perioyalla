@@ -219,6 +219,34 @@ body.dirty .tabs button[data-tab=hx]::after{top:7px;inset-inline-end:calc(50% - 
 :root[data-theme=dark] .ct td.colcur{background:#1c3a35}:root[data-theme=dark] .ct td.tp1{background:#182f2b}:root[data-theme=dark] .ct td.tact{background:#1f3f38}:root[data-theme=dark] .ct td.tn.tp1{background:#223f3a}:root[data-theme=dark] .ct td.x{background:repeating-linear-gradient(45deg,#1a2b29,#1a2b29 4px,#223733 4px,#223733 8px)}:root[data-theme=dark] .ct td.tn.im{background:#1e3a5f;color:#d6e6ff}:root[data-theme=dark] .ct td.tn.ms{background:#2a3a37;color:#8aa39c}:root[data-theme=dark] .ct td.p5{background:#4a2020;color:#ffb4b0}:root[data-theme=dark] .ct td{border-bottom-color:#243c38}:root[data-theme=dark] .ct td.cur{background:#2d5a4d}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .map button.w4{background:#6b5410;color:#ffeeb0}:root:not([data-theme=light]) .map button.w5{background:#7a2a2a;color:#ffd6d2}:root:not([data-theme=light]) .map button.ms{background:#2a3a37;color:#8aa39c}:root:not([data-theme=light]) .map button.im{background:#1e3a5f;color:#d6e6ff}:root:not([data-theme=light]) .ct th[style*='2a7f69']{color:#7fd9bf!important}:root:not([data-theme=light]) .ct td.p4{color:#fbbf24}:root:not([data-theme=light]) .ct td.p5{color:#ff9a94}}
 :root[data-theme=dark] .map button.w4{background:#6b5410;color:#ffeeb0}:root[data-theme=dark] .map button.w5{background:#7a2a2a;color:#ffd6d2}:root[data-theme=dark] .map button.ms{background:#2a3a37;color:#8aa39c}:root[data-theme=dark] .map button.im{background:#1e3a5f;color:#d6e6ff}:root[data-theme=dark] .ct th[style*='2a7f69']{color:#7fd9bf!important}:root[data-theme=dark] .ct td.p4{color:#fbbf24}:root[data-theme=dark] .ct td.p5{color:#ff9a94}
+
+.plus,#plusSheet{display:none}
+#vtgt{display:block;margin:0 0 2px;padding:0;border:0;background:none;color:var(--deep);font:600 12px/1.3 inherit;text-align:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dtgt{outline:2px dashed var(--pri);outline-offset:2px}
+@media(max-width:899px){
+.tabs .plus{display:flex;flex:0 0 58px;width:58px;min-width:58px;height:58px;min-height:58px;align-self:center;justify-content:center;align-items:center;margin:0 2px;padding:0;border-radius:50%;color:#fff;background:linear-gradient(180deg,#3fae8e,var(--pri));border:1px solid color-mix(in srgb,#fff 60%,transparent);box-shadow:0 6px 16px rgba(16,63,64,.35),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18)}
+.tabs .plus svg{width:28px;height:28px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round}
+.tabs .plus[aria-expanded=true]{transform:rotate(45deg)}.tabs .plus{transition:transform .2s}
+body.surg .tabs .plus{order:-1}
+.tabs button[data-tab]{font-size:11.5px;padding-inline:0;min-width:0;flex:1 1 0}
+.tabs button[data-tab] span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+[dir=rtl] .tabs button[data-tab]{font-size:10.5px}
+#plusSheet{position:fixed;inset:0;z-index:70;display:block}#plusSheet.hide{display:none}
+.ps-scrim{position:absolute;inset:0;background:rgba(10,30,30,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ps-card{position:absolute;left:0;right:0;bottom:0;padding:10px 14px max(16px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:0 -10px 40px rgba(0,0,0,.3);animation:psUp .22s ease-out}
+@keyframes psUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ps-grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.ps-main,.ps-tile,.ps-cancel{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;font:inherit}
+.ps-main{display:flex;align-items:center;gap:14px;padding:16px;text-align:start;min-height:72px}
+.ps-tx{display:flex;flex-direction:column;gap:2px}.ps-tx b{font-size:18px}.ps-tx small{color:var(--mut);font-size:13px}
+.ps-ic{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#3fae8e,var(--pri))}
+.ps-ic.b{background:linear-gradient(180deg,#5b9bd5,#2f6fb0)}.ps-ic.c{background:linear-gradient(180deg,#f0a35e,#d9732a)}
+.ps-ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ps-row{display:flex;gap:10px;margin:10px 0}
+.ps-tile{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;min-height:104px;text-align:center}.ps-tile b{font-size:15px}
+.ps-cancel{padding:13px;min-height:48px;font-weight:600;color:var(--mut)}
+body.ps-open{overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -234,10 +262,14 @@ body.dirty .tabs button[data-tab=hx]::after{top:7px;inset-inline-end:calc(50% - 
  <div id="pMenu" class="pmenu hide"><button class="sb" id="pScan" title="Scan QR"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11.5h-17z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button><button class="sb" id="pImp" title="Import"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg></button><button class="sb" id="pBk" title="Backup file (opens only in PerioYalla)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h11l3.5 3.5v13.5H5zM8 3.5v5h7v-5M8 20.5v-6h8v6"/></svg></button><button class="sb" data-rules="1" title="Real patient rules" aria-label="Real patient rules">?</button><button class="sb" id="pDel" aria-label="Delete case"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
 </div>
 <div id="unsaved" class="hide" style="background:#fff7e0;border-bottom:1px solid #f1d58a;padding:6px 12px;display:flex;gap:8px;align-items:center;font-size:13px"><span id="uTxt" style="flex:1"></span><button class="sb" id="uBtn" style="padding:5px 10px;font-weight:700"></button></div>
-<nav class="tabs"><button data-tab="hx" class="on"></button><button data-tab="chart"></button><button data-tab="teeth"></button><button data-tab="risk" style="display:none"></button><button data-tab="rep"></button></nav>
+<nav class="tabs"><button data-tab="hx" class="on"></button><button data-tab="chart"></button><button type="button" class="plus" id="plusBtn" aria-haspopup="dialog" aria-controls="plusSheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-tab="teeth"></button><button data-tab="risk" style="display:none"></button><button data-tab="rep"></button></nav>
+<div id="plusSheet" class="hide" role="dialog" aria-modal="true" aria-labelledby="plusTitle"><div class="ps-scrim" data-ps="close"></div><div class="ps-card"><div class="ps-grab" aria-hidden="true"></div><h2 id="plusTitle" class="sr"></h2>
+<button type="button" class="ps-main" data-ps="new"><span class="ps-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.7-3.800 3.200-5.500 6.500-5.500M17.500 10v7M14 13.500h7"/></svg></span><span class="ps-tx"><b id="psNewT"></b><small id="psNewS"></small></span></button>
+<div class="ps-row"><button type="button" class="ps-tile" data-ps="open"><span class="ps-ic b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h9l4 4v13H5zM13.500 3.500V8H18M12 17v-6M9.500 13.500 12 11l2.500 2.500"/></svg></span><b id="psOpenT"></b></button><button type="button" class="ps-tile" data-ps="scan"><span class="ps-ic c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 8h4l1.500-2.500h6L16.500 8h4v11.500h-17z"/><circle cx="12" cy="13.500" r="3.500"/></svg></span><b id="psScanT"></b></button></div>
+<button type="button" class="ps-cancel" data-ps="close" id="psCancel"></button></div></div>
 <div class="voice" id="vbar">
   <button id="mic" aria-label="mic" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-  <div class="vtxt"><div id="vstat"></div><input id="vcmd" autocomplete="off"></div>
+  <div class="vtxt"><div id="vstat"></div><button type="button" id="vtgt" class="hide"></button><input id="vcmd" autocomplete="off"></div>
   <button id="redoBtn" class="sb hide" aria-label="redo" title="Redo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l4.5 4.5L15 15M19 10.5h-9a5.5 5.5 0 0 0 0 11h3"/></svg></button>
   <button id="wakeBtn" class="sb" aria-pressed="false" title="Hey Perio" aria-label="Hey Perio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-2.5 6.5a2.5 2.5 0 0 1-5 0M10 9a2 2 0 0 1 4 0"/></svg></button>
  </div>
@@ -271,7 +303,7 @@ body.dirty .tabs button[data-tab=hx]::after{top:7px;inset-inline-end:calc(50% - 
 <div id="gn" class="noprint"></div>
 </main>
 <div class="toast" id="toast"></div>
-<div id="dlg" class="hide" style="position:fixed;inset:0;background:#103f4066;z-index:60;display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(94vw,460px);max-height:90vh;overflow:auto;margin:0"><h3 id="dT"></h3><p id="dM" class="note"></p><div id="dH"></div><input id="dI" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px"><div class="btns" style="margin:0"><button id="dOk"></button><button id="dNo" class="alt"></button></div></div></div>
+<div id="dlg" class="hide" style="position:fixed;inset:0;background:#103f4066;z-index:60;display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(94vw,460px);max-height:90vh;overflow:auto;margin:0"><h3 id="dT"></h3><p id="dM" class="note"></p><div id="dH"></div><input id="dI" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px"><div class="btns" style="margin:0"><button id="dMic" type="button" class="alt hide" aria-label="Dictate" onmousedown="event.preventDefault()" onpointerdown="event.preventDefault()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button><button id="dOk"></button><button id="dNo" class="alt"></button></div></div></div>
 <input type="file" id="fIn" accept=".json,.pdf,.perioyalla,image/*" class="hide">
 <div id="scan" class="hide" style="position:fixed;inset:0;background:#000d;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px"><video id="sv" playsinline muted style="max-width:92vw;max-height:55vh;border-radius:12px;background:#000"></video><p id="sMsg" style="color:#fff;margin:0;text-align:center"></p><div class="btns"><button id="sPhoto" class="alt"></button><button id="sCancel" class="alt"></button></div></div>
 <script>/* three.js (MIT) subset, bundled */
@@ -17844,9 +17876,19 @@ function applyOdo(o,fromVoice){const p=P(),f=o.f,ar=S.lang==='ar',msg=[];
   else{const lbl=v==='missing'?(ar?'مفقود':'missing'):v==='implant'?(ar?'زرعة':'implant'):v==='present'?(ar?'موجود':'present'):esName(v,ar).toLowerCase();
    setToothState(f,v,()=>{msg.push(lbl);after()},()=>{const m=(ar?'لم يُسجل شيء: ':'Nothing recorded: ')+lab(f)+(o.conds.length?(ar?' (الحالات المذكورة لم تُضف)':' (the conditions you named were not added)'):'');$('#vstat').textContent=m;toast(m)})}}
  else after()}
+
+/* dictation target: the last text box used stays the target while the mic is pressed */
+function dictOK(el){return !!el&&el.isConnected&&el.id!=='vcmd'&&!el.disabled&&!el.readOnly&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/^(text|search|)$/.test(el.type||'')&&(el.dataset||{}).f!=='name')||el.id==='rcom')&&(el.offsetParent!==null||el.id==='dI')}
+function boxLike(el){return !!el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT'||el.id==='rcom')&&el.id!=='vcmd'&&!/^(checkbox|radio|button|file|range)$/.test(el.type||'')}
+function boxPick(){const a=document.activeElement;if(a&&boxLike(a)&&a.isConnected)return a;const b=S.box;if(b&&b.isConnected&&(b.offsetParent!==null||b.id==='dI')&&boxLike(b))return b;return a}
+function boxLabel(el){const ar=S.lang==='ar';let l=el.getAttribute('aria-label')||el.getAttribute('placeholder')||'';if(!l){const lb=el.closest('label');if(lb)l=(lb.firstChild&&lb.firstChild.nodeType===3?lb.firstChild.textContent:lb.textContent).trim()}if(!l){const c=el.closest('.card');const h=c&&c.querySelector('h3');if(h)l=h.textContent}if(!l&&el.id==='dI'){l=($('#dT')||{}).textContent||''}return (l||(ar?'مربع نص':'text box')).replace(/\s+/g,' ').trim().slice(0,40)}
+function boxUI(){document.querySelectorAll('.dtgt').forEach(x=>x.classList.remove('dtgt'));const v=$('#vtgt');if(!v)return;const b=S.box;if(!b||!b.isConnected||!boxLike(b)||(b.offsetParent===null&&b.id!=='dI')||(b.id==='dI'&&$('#dlg').classList.contains('hide'))){v.classList.add('hide');return}const ar=S.lang==='ar',nd=noDict(b);b.classList.add('dtgt');v.classList.remove('hide');v.textContent=(ar?'الكلام إلى: ':'Speaking into: ')+boxLabel(b)+(nd?(ar?' (اكتب بيدك)':' (type by hand)'):'')+'  ✕';v.setAttribute('aria-label',(ar?'إلغاء المربع الهدف: ':'Stop dictating into: ')+boxLabel(b))}
+document.addEventListener('focusin',e=>{const el=e.target;if(boxLike(el)&&!el.closest('#plusSheet')){S.box=el;boxUI()}});
+document.addEventListener('click',e=>{if(e.target.closest('#vtgt')){S.box=null;boxUI();toast(S.lang==='ar'?'الكلام الآن للشارت':'Voice now goes to the chart');return}if(e.target.closest('.ct,.pad,#map')&&S.box){S.box=null;boxUI()}},true);
 function runCmd(text,fromVoice){
- if(fromVoice){const af=document.activeElement;if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&noDict(af)&&(af.tagName==='INPUT'||af.tagName==='TEXTAREA')&&!undoWord(text)&&!tabCmd(text)){$('#vstat').textContent=S.lang==='ar'?'الجرعات والأسعار تُكتب باليد':'Doses and fees are typed by hand';return}}
- if(fromVoice){const af=document.activeElement;if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&!noDict(af)&&(af.tagName==='TEXTAREA'||(af.tagName==='INPUT'&&/^(text|search|)$/.test(af.type||'')&&af.dataset.f!=='name')||af.id==='rcom')&&!undoWord(text)&&!tabCmd(text)){dictate(af,text);return}}
+ if(fromVoice){const dl=$('#dlg');if(dl&&!dl.classList.contains('hide')&&!dictOK($('#dI'))){$('#vstat').textContent=S.lang==='ar'?'الصوت متوقف في هذه النافذة':'Voice is off in this window';return}}
+ if(fromVoice){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&noDict(af)&&(af.tagName==='INPUT'||af.tagName==='TEXTAREA')&&!undoWord(text)&&!tabCmd(text)){$('#vstat').textContent=S.lang==='ar'?'الجرعات والأسعار تُكتب باليد':'Doses and fees are typed by hand';return}}
+ if(fromVoice){const af=boxPick();if(af&&af!==document.body&&af.id!=='vcmd'&&af.isConnected&&!noDict(af)&&(af.tagName==='TEXTAREA'||(af.tagName==='INPUT'&&/^(text|search|)$/.test(af.type||'')&&af.dataset.f!=='name')||af.id==='rcom')&&!undoWord(text)&&!tabCmd(text)){dictate(af,text);return}}
  {const o=(!fromVoice||/^\s*(tooth|teeth|سن|ضرس)\b/i.test(text)||(S.tab==='teeth'&&S.odoSel))?parseOdo(text):null;if(o){if(o.un.length===0||true){applyOdo(o,fromVoice);return}}}
  if(fromVoice){const u=undoWord(text);if(u){u==='undo'?voiceUndo():voiceRedo();return}}
  const tc=tabCmd(text);if(tc){S.tab=tc;render();$('#vstat').textContent=vp(fromVoice)+text+'  →  '+t(tc);return}
@@ -17899,7 +17941,7 @@ async function wakeToggle(){
  if(!await ask(t('wakeT'),t('wakeM')))return;
  if(S.listening)micStop();
  S.wake=true;S.awake=false;await micStart(true);wakeUI()}
-function syncMic(){$('#mic').classList.toggle('on',S.listening)}
+function syncMic(){$('#mic').classList.toggle('on',S.listening);const dm=$('#dMic');if(dm)dm.classList.toggle('on',!!S.listening)}
 
 /* ---------- render ---------- */
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
@@ -17907,7 +17949,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function render(){{if(S.snPrev&&S.snPrev.pid!==S.cur)S.snPrev=null;const h=$('#hdAge'),pp=P();if(h&&document.activeElement!==h){ageSync(pp);h.value=pp.age||'';h.placeholder=S.lang==='ar'?'العمر':'Age'}}if(S.heardFor!==S.cur){S.heard=[];S.heardFor=S.cur;UL=[];UR=[];heardUI();redoUI()}applyCF();$('#cfPdf').innerHTML=ic('down')+' PDF'+(dirtyList().some(x=>!x.sample)?' ●':'');$('#cfBtn').innerHTML=(S.cfOpen?'▲ ':ic('menu')+' ')+esc(P().name||'—')+' · '+(S.lang==='ar'?'القائمة':'Menu');banner();applyLogo();$('#vcmd').placeholder=t('cmd');wakeUI();
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  $('#bLang').textContent=S.lang==='ar'?'English':'عربي';$('#bNum').textContent=S.num==='FDI'?'FDI':'Universal';
- {const TI={hx:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/>',chart:'<path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/>',teeth:'<path d="M7 4c-2.2 0-3.5 1.8-3.5 4 0 2.5 1 3.5 1.5 6 .4 2.4.8 6 2.4 6 1.4 0 1.3-4 3.6-4s2.2 4 3.6 4c1.6 0 2-3.600 2.400-6 .5-2.500 1.500-3.500 1.500-6 0-2.200-1.300-4-3.500-4-1.500 0-2.200.8-4 .8S8.500 4 7 4z"/>',rep:'<path d="M6 3.500h9l3.500 3.500v13.500H6zM14.500 3.500V7H18M9 12h6M9 16h6"/>'};document.querySelectorAll('.tabs button').forEach(b=>{const k=b.dataset.tab;b.setAttribute('aria-label',t(k));b.innerHTML=(TI[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[k]+'</svg>':'')+'<span>'+esc(k==='teeth'?(S.lang==='ar'?'الأسنان والخطة':'T&T Plan'):t(k))+'</span>';b.classList.toggle('on',k===S.tab)})}
+ {const TI={hx:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/>',chart:'<path d="M4 20V9M10 20V4M16 20v-8M21 20H3"/>',teeth:'<path d="M7 4c-2.2 0-3.5 1.8-3.5 4 0 2.5 1 3.5 1.5 6 .4 2.4.8 6 2.4 6 1.4 0 1.3-4 3.6-4s2.2 4 3.6 4c1.6 0 2-3.600 2.400-6 .5-2.500 1.500-3.500 1.500-6 0-2.200-1.300-4-3.500-4-1.500 0-2.200.8-4 .8S8.500 4 7 4z"/>',rep:'<path d="M6 3.500h9l3.500 3.500v13.500H6zM14.500 3.500V7H18M9 12h6M9 16h6"/>'};document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{const k=b.dataset.tab;b.setAttribute('aria-label',t(k));b.innerHTML=(TI[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+TI[k]+'</svg>':'')+'<span>'+esc(k==='teeth'?(S.lang==='ar'?'الأسنان والخطة':'T&T Plan'):t(k))+'</span>';b.classList.toggle('on',k===S.tab)})}
  ['chart','teeth','hx','risk','rep'].forEach(x=>$('#'+x+'Tab').classList.toggle('hide',x!==S.tab));
  {const ar=S.lang==='ar',L={pScan:ic('cam')+(ar?' مسح':' Scan'),pImp:ic('up')+(ar?' فتح':' Open'),pExp:ic('down')+(ar?' حفظ PDF':' Save PDF'),pBk:ic('save')+(ar?' ملف نسخة احتياطية':' Backup file'),pNew:ar?'＋ حالة جديدة':'＋ New case',pDel:ic('trash')+(ar?' حذف الحالة':' Delete case'),pMoreB:ar?'⋯ المزيد':'⋯ More'};for(const k in L)$('#'+k).innerHTML=L[k];$('#pImp').title=ar?'فتح حالة محفوظة (PDF أو ملف)':'Open a saved case (PDF or backup file)'}
  $('#pSel').innerHTML=S.patients.map(p=>`<option value="${p.id}" ${p.id===S.cur?'selected':''}>${esc(p.name||'—')}</option>`).join('');
@@ -18908,7 +18950,7 @@ async function printCanvases(list){const cvs=list.flatMap(a4Slices);
  try{await new Promise(r=>setTimeout(r,200));window.print()}catch(err){done();toast('Print blocked here. Use Save PDF, then print the file.')}}
 
 /* ---------- wiring ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
 $('#bLang').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';if(S.listening){micStop();}save();$('#vstat').textContent='';render()};
 $('#bNum').onclick=()=>{S.num=S.num==='FDI'?'Universal':'FDI';save();render()};
 $('#fnInit').onchange=e=>{S.fnInit=e.target.checked;save()};
@@ -19093,7 +19135,7 @@ function surgApply(){const root=$('#hxTab');if(!root)return;const p=P(),on=isSur
  if(on){const med=($('#inMed')||{}).closest&&$('#inMed').closest('.card'),al=($('#inAl')||{}).closest&&$('#inAl').closest('.card');const sg=$('#sgCard');if(al)root.insertBefore(al,sg.nextSibling);if(med)root.insertBefore(med,sg.nextSibling)}
  {const mc=$('#inMed')&&$('#inMed').closest('.card'),pc=$('#pasteCard'),ph=$('#phCard');if(pc&&mc)mc.parentNode.insertBefore(pc,mc.nextSibling);const lastC=pc||mc;if(ph&&lastC)lastC.parentNode.insertBefore(ph,lastC.nextSibling)}}
 (function(){const _h=renderHx;renderHx=function(){_h.apply(this,arguments);if(S.tab==='hx'&&$('#riskTab')){$('#riskTab').classList.remove('hide');renderRisk()}surgApply()};
- const _r=render;render=function(){const p=P();document.body.dataset.tab=S.tab;if(isSurg(p)&&S.tab==='chart')S.tab='hx';if(S.tab==='risk'){S.tab='hx';S.toRisk=1}_r.apply(this,arguments);{const tt=$('#teethTab');if(tt&&!$('#ttTitle')){const h=document.createElement('h2');h.id='ttTitle';h.style.cssText='margin:6px 2px 8px;font-size:20px';tt.insertBefore(h,tt.firstChild)}const h2=$('#ttTitle');if(h2)h2.textContent=t('teeth')}{const bs=$('#bSg');if(bs){const on=isSurg(p),ar=S.lang==='ar';bs.textContent=ar?'جراحة':'Surgery';bs.setAttribute('aria-pressed',on);bs.style.cssText=on?'background:#c0392b;color:#fff;font-weight:700':''}}document.querySelectorAll('.tabs button').forEach(b=>{b.style.display=((b.dataset.tab==='chart'&&isSurg(p))||b.dataset.tab==='risk')?'none':''});if(S.toRisk){S.toRisk=0;const r=$('#rkCard')||$('#riskTab');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),50)}}})();
+ const _r=render;render=function(){const p=P();document.body.dataset.tab=S.tab;document.body.classList.toggle('surg',isSurg(p));if(S.box&&!S.box.isConnected){S.box=null}if(isSurg(p)&&S.tab==='chart')S.tab='hx';if(S.tab==='risk'){S.tab='hx';S.toRisk=1}_r.apply(this,arguments);{const tt=$('#teethTab');if(tt&&!$('#ttTitle')){const h=document.createElement('h2');h.id='ttTitle';h.style.cssText='margin:6px 2px 8px;font-size:20px';tt.insertBefore(h,tt.firstChild)}const h2=$('#ttTitle');if(h2)h2.textContent=t('teeth')}{const bs=$('#bSg');if(bs){const on=isSurg(p),ar=S.lang==='ar';bs.textContent=ar?'جراحة':'Surgery';bs.setAttribute('aria-pressed',on);bs.style.cssText=on?'background:#c0392b;color:#fff;font-weight:700':''}}document.querySelectorAll('.tabs button[data-tab]').forEach(b=>{b.style.display=((b.dataset.tab==='chart'&&isSurg(p))||b.dataset.tab==='risk')?'none':''});if(S.toRisk){S.toRisk=0;const r=$('#rkCard')||$('#riskTab');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),50)}}})();
 document.addEventListener('click',e=>{const m=e.target.closest('[data-sgm="1"]');if(m){const p=P();p.dept=isSurg(p)?'perio':'surgery';save();render();return}
  const v=e.target.closest('[data-phv]');if(v){const x=(S.photos[S.cur]||[])[+v.dataset.phv];if(!x)return;const o=document.createElement('div');o.id='phView';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom';o.innerHTML=`<img src="${x.url}" style="max-width:100%;max-height:100%;touch-action:pinch-zoom"><button style="position:absolute;top:12px;right:12px;padding:10px 16px;font-weight:700">✕</button>`;o.onclick=()=>o.remove();document.body.appendChild(o);return}
  const d=e.target.closest('[data-phd]');if(d){const a=S.photos[S.cur]||[],x=a.splice(+d.dataset.phd,1)[0];if(x)URL.revokeObjectURL(x.url);renderHx();return}});
@@ -19197,6 +19239,21 @@ async function lbMail(k){const ar=S.lang==='ar',L=(a,b)=>ar?b:a;
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'PerioYalla sheet',text:L('Signed logbook sheet','شيت اللوج بوك الموقع')});return}catch(e){if(e&&e.name==='AbortError')return}}
  await saveBlob(blob,nm);const em=smGet();toast(L('PDF saved. Attach it to the email that opens.','تم حفظ PDF. أرفقه بالبريد الذي سيُفتح.'));
  if(em)location.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('PerioYalla sheet')+'&body='+encodeURIComponent('Attach the saved PDF: '+nm)}
+
+/* + menu (new patient, open saved case, scan prescription) */
+(function(){const sh=$('#plusSheet'),btn=$('#plusBtn');if(!sh||!btn)return;
+ const T=()=>{const ar=S.lang==='ar';$('#plusTitle').textContent=ar?'إضافة':'Add';$('#psNewT').textContent=ar?'مريض جديد':'New patient';$('#psNewS').textContent=ar?'ابدأ شارت فارغ':'Start a blank chart';$('#psOpenT').textContent=ar?'متابعة حالة محفوظة':'Continue a saved case';$('#psScanT').textContent=ar?'مسح روشتة':'Scan prescription';$('#psCancel').textContent=ar?'إلغاء':'Cancel';btn.setAttribute('aria-label',ar?'إضافة':'Add')};
+ const close=()=>{sh.classList.add('hide');btn.setAttribute('aria-expanded','false');document.body.classList.remove('ps-open')};
+ const open=()=>{T();sh.classList.remove('hide');btn.setAttribute('aria-expanded','true');document.body.classList.add('ps-open');setTimeout(()=>{const f=sh.querySelector('.ps-main');if(f)f.focus()},30)};
+ btn.onclick=()=>sh.classList.contains('hide')?open():close();T();
+ sh.addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(!b)return;const a=b.dataset.ps;close();
+  if(a==='new')$('#pNew').click();
+  else if(a==='open')$('#fIn').click();
+  else if(a==='scan'){S.tab='hx';render();const i=document.querySelector('#pasteCard input[data-pcam][capture]');if(i)i.click();else toast(S.lang==='ar'?'المسح غير متاح هنا':'Scan is not available here');}
+  if(a==='close')btn.focus()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.classList.contains('hide')){close();btn.focus()}if(e.key==='Tab'&&!sh.classList.contains('hide')){const f=[...sh.querySelectorAll('button')].filter(x=>x.offsetParent!==null);if(!f.length)return;const fi=f[0],la=f[f.length-1];if(e.shiftKey&&document.activeElement===fi){e.preventDefault();la.focus()}else if(!e.shiftKey&&document.activeElement===la){e.preventDefault();fi.focus()}}});
+})();
+(function(){const _a=ask;ask=function(t,m,o){const p=_a.apply(this,arguments);const dm=$('#dMic');if(dm)dm.classList.toggle('hide',!(o&&o.input&&(!o.type||o.type==='text')));if(o&&o.input){S.box=$('#dI');boxUI();p.finally(()=>{if(S.box&&S.box.id==='dI')S.box=null;boxUI()})}return p};$('#dMic').onclick=()=>S.listening?micStop():micStart()})();
 </script>
 </body>
 </html>
