@@ -197,8 +197,8 @@ body.dirty .tabs button[data-tab=hx]::after{content:"";position:absolute;top:6px
 @media(max-width:899px){
 :root{--navh:calc(84px + env(safe-area-inset-bottom))}
 .tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:999px;min-height:66px;padding:5px;gap:2px;
- background:linear-gradient(180deg,color-mix(in srgb,var(--card) 74%,transparent),color-mix(in srgb,var(--pri2) 30%,transparent));
- -webkit-backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);backdrop-filter:blur(28px) saturate(1.9) brightness(1.04);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--card) 58%,transparent),color-mix(in srgb,var(--pri2) 22%,transparent));
+ -webkit-backdrop-filter:blur(30px) saturate(1.9) brightness(1.04);backdrop-filter:blur(30px) saturate(1.9) brightness(1.04);
  border:1px solid color-mix(in srgb,#fff 70%,transparent);
  box-shadow:0 10px 30px rgba(16,63,64,.28),0 2px 6px rgba(16,63,64,.12),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(16,63,64,.12),inset 0 0 18px rgba(255,255,255,.25)}
 .tabs button{min-height:56px;border-radius:999px;font-size:12px;font-weight:700}
@@ -208,11 +208,13 @@ body.dirty .tabs button[data-tab=hx]::after{content:"";position:absolute;top:6px
 body.dirty .tabs button[data-tab=hx]::after{top:7px;inset-inline-end:calc(50% - 22px)}
 }
 
-@media(max-width:899px){.tabs{background:linear-gradient(180deg,color-mix(in srgb,var(--card) 86%,transparent),color-mix(in srgb,var(--pri2) 34%,var(--card) 66%))}.tabs button span{text-shadow:0 0 6px color-mix(in srgb,var(--card) 90%,transparent)}}
+@media(max-width:899px){.tabs button span{text-shadow:0 0 8px color-mix(in srgb,var(--card) 70%,transparent)}}
 @supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){@media(max-width:899px){.tabs{background:var(--card)}}}
 @media(max-width:899px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs{background:linear-gradient(180deg,rgba(40,70,66,.62),rgba(14,28,27,.78));border-color:rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.4)}:root:not([data-theme=light]) .tabs button.on{background:linear-gradient(180deg,rgba(120,200,170,.42),rgba(60,120,105,.4));border-color:rgba(255,255,255,.3);color:#d8f5ea}}
 @media(max-width:899px){:root[data-theme=dark] .tabs{background:linear-gradient(180deg,rgba(40,70,66,.62),rgba(14,28,27,.78));border-color:rgba(255,255,255,.22)}:root[data-theme=dark] .tabs button.on{background:linear-gradient(180deg,rgba(120,200,170,.42),rgba(60,120,105,.4));color:#d8f5ea}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .keys .g,:root:not([data-theme=light]) .keys .a,:root:not([data-theme=light]) .keys .r,:root:not([data-theme=light]) .keys button[data-v='-1']{color:#10302b}}:root[data-theme=dark] .keys .g,:root[data-theme=dark] .keys .a,:root[data-theme=dark] .keys .r,:root[data-theme=dark] .keys button[data-v='-1']{color:#10302b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.cr-undo,:root:not([data-theme=light]) .keys button[data-a=nextt]{background:#2c4743!important;color:#e4efeb!important}.keys button:not(.g):not(.a):not(.r):not([data-v='-1']){color:#e4efeb}}
+:root[data-theme=dark] button.cr-undo,:root[data-theme=dark] .keys button[data-a=nextt]{background:#2c4743!important;color:#e4efeb!important}.keys button:not(.g):not(.a):not(.r):not([data-v='-1']){color:#e4efeb}
 </style>
 </head>
 <body>
