@@ -17232,7 +17232,7 @@ function load(){
  const set=sget('localStorage','rc_set')||sget('localStorage','rc1')||{};
  try{localStorage.removeItem('rc1')}catch(e){}
  Object.assign(S,{lic:typeof set.lic==='string'?set.lic.slice(0,60):'',rxFav:Array.isArray(set.rxFav)?set.rxFav.filter(x=>typeof x==='string').map(x=>x.slice(0,80)).slice(0,30):[],lang:set.lang||'en',num:set.num||'FDI',clinic:set.clinic||'',voiceOk:!!set.voiceOk,fnInit:!!set.fnInit,def:(set.def&&typeof set.def==='object')?{place:cStr(set.def.place,12),uni:cStr(set.def.uni,20),placeName:cStr(set.def.placeName,80),doc:cStr(set.def.doc,80),sup:cStr(set.def.sup,80)}:{},readback:!!set.readback});
- const ses=sget('sessionStorage','rc_sess');
+ const ses=sget('sessionStorage','rc_sess');S.imgn=ses&&ses.imgn&&typeof ses.imgn==='object'?ses.imgn:{};
  if(ses&&Array.isArray(ses.patients)&&ses.patients.length){const cl=ses.patients.map(x=>{try{return cleanPatient(x)}catch(e){return null}}).filter(Boolean);if(cl.length){S.patients=cl;S.cur=cl.some(x=>x.id===ses.cur)?ses.cur:cl[0].id;S.snap={};cl.forEach(x=>{const o=ses.snap&&ses.snap[x.id];if(typeof o==='string'){try{S.snap[x.id]=fp(cleanPatient(JSON.parse(o))||x)}catch(e){}}})}}
  S.patients.forEach(p=>{p.odo=p.odo||{};p.icd=p.icd||'auto';if(p.prev===undefined)p.prev=null});
  if(!S.patients.length){S.patients=samples();S.cur=S.patients[0].id}
@@ -17299,7 +17299,7 @@ const ICP={"mic": "<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"/><
 const STS=['existing','finding','planned','completed'];
 const SURFN={M:['Mesial','أنسي'],O:['Occlusal','إطباقي'],D:['Distal','وحشي'],B:['Buccal','شدقي'],L:['Lingual or palatal','لساني أو حنكي'],I:['Incisal','قاطع']};const SURFS='MODBLI';const cSurf=v=>{v=String(v||'').toUpperCase();return [...new Set([...v])].filter(c=>SURFS.includes(c)).join('')};
 
-function save(){S.patients.forEach(syncImg);sset('localStorage','rc_set',{lic:S.lic,rxFav:S.rxFav,def:S.def,fnInit:S.fnInit,lang:S.lang,num:S.num,clinic:S.clinic,voiceOk:S.voiceOk,readback:S.readback});sset('sessionStorage','rc_sess',{cur:S.cur,patients:S.patients.map(q=>q.img?Object.assign({},q,{img:undefined}):q),snap:S.snap});banner()}
+function save(){S.patients.forEach(syncImg);sset('localStorage','rc_set',{lic:S.lic,rxFav:S.rxFav,def:S.def,fnInit:S.fnInit,lang:S.lang,num:S.num,clinic:S.clinic,voiceOk:S.voiceOk,readback:S.readback});sset('sessionStorage','rc_sess',{cur:S.cur,patients:S.patients.map(q=>q.img?Object.assign({},q,{img:undefined}):q),snap:S.snap,imgn:Object.fromEntries(S.patients.filter(q=>q.img&&q.img.length||S.imgLost&&S.imgLost[q.id]).map(q=>[q.id,[q.img?q.img.length:0,S.snap[q.id]===fp(q)?1:0,S.imgLost&&S.imgLost[q.id]||0]]))});imgPersist();banner()}
 function banner(){const d=dirtyList().filter(p=>p.sample?false:true);const el=$('#unsaved');if(!el)return;el.classList.toggle('hide',!d.length);document.body.classList.toggle('dirty',d.length>0);if(d.length){$('#uTxt').textContent=matchMedia('(max-width:899px)').matches?'● '+(S.lang==='ar'?'غير محفوظ':'Unsaved')+(d.length>1?' ('+d.length+')':''):t('unsaved')+' '+d.map(p=>p.name||'—').join(', ');$('#uBtn').textContent=t('saveNow')}}
 addEventListener('beforeunload',e=>{if(dirtyList().some(p=>!p.sample)){e.preventDefault();e.returnValue=''}});
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
@@ -17413,7 +17413,7 @@ async function saveBlob(blob,name){let ok=false;try{const dl=window.claude&&awai
 const slug=n=>S.fnInit?(String(n||'').split(/\s+/).filter(Boolean).map(w=>Array.from(w)[0]).join('').slice(0,4)||'case')+'_'+String(P().id).slice(-4):(n||'patient').replace(/[^\w\u0600-\u06ff]+/g,'_').slice(0,40);
 async function savePdfFor(p,sel){if(p.id!==S.cur){S.cur=p.id;render()}sel=sel||await pickPages('pdf');if(!sel)return;const ar=S.lang==='ar',LB=k=>k==='lbreq'||k==='lbatt',caseSel=sel.filter(k=>!LB(k)),lbSel=sel.filter(LB);
  /* a PDF with a logbook sheet holds no case data, so the case is never marked saved by it: case pages go in their own PDF that reopens, logbook pages in a second file */
- let pdfPw='';if(caseSel.length){pdfPw=await askPw();if(pdfPw===null)return}
+ let pdfPw='';if(caseSel.length){if(!await imgGuard(p))return;pdfPw=await askPw();if(pdfPw===null)return}
  const nm='PerioYalla-'+fid(p)+'-'+p.date;
  if(caseSel.length){await prepare3D(p,caseSel);await saveBlob(await makePdf(buildPageCanvases(p,caseSel),p,false,pdfPw),nm+'.pdf');S.snap[p.id]=fp(p);save()}
  if(lbSel.length){if(caseSel.length)await new Promise(r=>setTimeout(r,700));await prepare3D(p,lbSel);await saveBlob(await makePdf(buildPageCanvases(p,lbSel),p,true,''),nm+'-logbook.pdf')}
@@ -17423,7 +17423,7 @@ async function savePdfFor(p,sel){if(p.id!==S.cur){S.cur=p.id;render()}sel=sel||a
 var REALCFG={pwDefault:true,rulesScreen:true,initialsNames:true};/* switch any of these to false to undo */
 function fid(p){if(!REALCFG.initialsNames)return slug((p&&p.name)||'case');const w=String((p&&p.name)||'').trim().split(/\s+/).filter(Boolean).map(x=>Array.from(x)[0]).join('').toUpperCase().slice(0,4);return 'case-'+(w||'X')}
 async function askPw(){if(!REALCFG.pwDefault)return '';const ar=S.lang==='ar';for(;;){const pw=await ask(ar?'كلمة سر للملف':'Password for the file',ar?'اكتب كلمة سر. بدونها يقرأ أي شخص الملف. لا يمكن استرجاعها إن نسيتها.':'Type a password. Without one, anyone who gets the file can read the chart. It cannot be recovered if you forget it.',{input:true,type:'password'});if(pw===null)return null;if(pw)return pw;const ok=await ask(ar?'حفظ بدون كلمة سر؟':'Save without a password?',ar?'أي شخص يحصل على الملف يقرأ بيانات المريض.':'Anyone who gets the file can read the patient data.',{ok:ar?'احفظ بدون':'Save without',no:ar?'رجوع':'Back'});if(ok)return ''}}
-async function exportData(all){const pw=await askPw();if(pw===null)return;S.patients.forEach(syncImg);
+async function exportData(all){for(const q of (all?S.patients:[P()]))if(!await imgGuard(q))return;const pw=await askPw();if(pw===null)return;S.patients.forEach(syncImg);
  let json=JSON.stringify({app:'PerioYalla',v:1,exported:new Date().toISOString(),patients:all?S.patients:[P()]});
  if(pw)json=await encJson(json,pw);
  await saveBlob(new Blob([json],{type:'application/json'}),'PerioYalla-'+(all?'all-patients':fid(P()))+'-'+today()+'.perioyalla.json');
@@ -17712,6 +17712,23 @@ function cleanImgs(a){const out=[];let tot=0;if(!Array.isArray(a))return out;for
 /* pictures of the open case live in S.photos[patient id]; p.img is the saved copy (medicine-box pictures are not saved) */
 function syncImg(p){const a=S.photos&&S.photos[p.id];if(!a)return;const im=a.filter(x=>x.l!=='med'&&/^data:image\/jpeg/.test(x.url)).map((x,i)=>({id:x.id||('i'+i),d:x.url,k:x.l==='xray'?'xray':'photo',s:x.s||'',t:x.t||'',dt:x.dt||'',n:x.n||''}));if(im.length)p.img=im;else delete p.img}
 function hydrateImg(p){if(p.img&&p.img.length&&!(S.photos&&S.photos[p.id])){S.photos=S.photos||{};S.photos[p.id]=p.img.map(x=>({id:x.id,url:x.d,l:x.k,s:x.s,t:x.t,dt:x.dt,n:x.n}))}}
+/* pictures survive a page reload in this browser session only: IndexedDB records carry this session's token; records of older sessions are deleted at start */
+const IMGTOK=(()=>{try{let k=sessionStorage.getItem('rc_tok');if(!k){k=String(Math.random()).slice(2)+Date.now();sessionStorage.setItem('rc_tok',k)}return k}catch(e){return 'm'}})();
+let _idb=null,_imgT=0;
+function imgDB(){if(_idb)return _idb;return _idb=new Promise((ok,no)=>{try{const r=indexedDB.open('rc_img',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+function imgTx(fn){return imgDB().then(db=>new Promise((ok,no)=>{const tx=db.transaction('c','readwrite'),st=tx.objectStore('c');const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error);tx.onabort=()=>no(tx.error)}))}
+function imgPersist(){clearTimeout(_imgT);_imgT=setTimeout(()=>{for(const p of S.patients){if(p.img&&p.img.length)imgTx(st=>st.put({id:p.id,tok:IMGTOK,img:p.img})).catch(()=>{S.imgFail=1});else if(S.imgReady&&!(S.imgLost&&S.imgLost[p.id]))imgTx(st=>st.delete(p.id)).catch(()=>{})}},400)}
+function imgDel(id){imgTx(st=>st.delete(id)).catch(()=>{})}
+function imgWipe(){S.imgLost={};S.imgn={};imgTx(st=>st.clear()).catch(()=>{})}
+async function imgRestore(){S.imgLost=S.imgLost||{};S.imgSeen={};let got=0;try{const all=await imgTx(st=>st.getAll());for(const r of all||[])if(r.tok!==IMGTOK)imgDel(r.id);
+  for(const p of S.patients){const n=S.imgn&&S.imgn[p.id];if(!n)continue;const r=(all||[]).find(x=>x.id===p.id&&x.tok===IMGTOK),im=r?cleanImgs(r.img):[];
+   if(im.length){p.img=im;S.imgSeen[p.id]=1;got++;if(n[1]&&im.length===n[0])S.snap[p.id]=fp(p);if(im.length<n[0])S.imgLost[p.id]=n[0]-im.length}else S.imgLost[p.id]=n[0]||n[2]}}
+ catch(e){for(const p of S.patients){const n=S.imgn&&S.imgn[p.id];if(n&&n[0])S.imgLost[p.id]=n[0]}}
+ S.imgReady=1;S.patients.forEach(hydrateImg);save();render()}
+/* a case whose pictures went missing must not be saved again without saying so */
+async function imgGuard(p){const n=S.imgLost&&S.imgLost[p.id];if(!n)return true;const ar=S.lang==='ar';syncImg(p);
+ const r=await ask(ar?'صور مفقودة':'Pictures missing',ar?n+' صورة كانت مع هذه الحالة ضاعت عند إعادة تحميل الصفحة. الحفظ الآن يحفظ الحالة بدونها. افتح الملف المحفوظ سابقًا لاستعادتها، أو احفظ بدونها.':n+' picture(s) that belonged to this case were lost when the page reloaded. Saving now saves the case without them. To get them back, open the file you saved before. Or save without them.',{ok:ar?'احفظ بدونها':'Save without them',no:ar?'إلغاء':'Cancel'});
+ if(r){delete S.imgLost[p.id];save()}return !!r}
 function shrinkImage(file,max){return new Promise(async(res,rej)=>{try{let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=no;im.src=u})}
  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.82))}catch(e){rej(e)}})}
 function cleanPatient(q){if(!q||typeof q!=='object'||Array.isArray(q)||!q.teeth||typeof q.teeth!=='object')return null;
@@ -17744,10 +17761,10 @@ async function importFile(file){if(file.type&&file.type.startsWith('image/'))ret
   if(txt.startsWith('%PDF')){const m=txt.match(/%PERIOYALLA:([A-Za-z0-9+/=]+)/);if(!m)throw 0;json=new TextDecoder().decode(unb64(m[1]))}else json=new TextDecoder().decode(buf);
   let o=JSON.parse(json);if(o.enc){const pw=await ask(t('impT'),t('impM'),{input:true,type:'password'});if(pw===null)return;try{o=JSON.parse(await decJson(o,pw))}catch(e){toast(t('wrong'));return}}
   if(o.app!=='PerioYalla'||!Array.isArray(o.patients))throw 0;let n=0;
-  for(const q of o.patients){const p=cleanPatient(q);if(!p)continue;const i=S.patients.findIndex(x=>x.id===p.id);if(i>=0)S.patients[i]=p;else S.patients.push(p);S.snap[p.id]=fp(p);S.cur=p.id;n++}
+  for(const q of o.patients){const p=cleanPatient(q);if(!p)continue;const i=S.patients.findIndex(x=>x.id===p.id);if(i>=0)S.patients[i]=p;else S.patients.push(p);S.snap[p.id]=fp(p);if(S.imgLost)delete S.imgLost[p.id];S.cur=p.id;n++}
   if(!n)throw 0;S.cursor=0;S.last=null;S.hist=[];S.tab='chart';save();render();toast(t('impOk')+': '+n);if(n===1){const ar=S.lang==='ar',c=await ask(ar?'تم فتح الحالة':'Case opened',ar?'استمر في هذه الزيارة، أو ابدأ زيارة متابعة تحتفظ بالشارت القديم للمقارنة.':'Continue this visit, or start a follow-up visit that keeps the old chart for comparison.',{ok:ar?'متابعة هذه الزيارة':'Continue this visit',no:ar?'زيارة متابعة جديدة':'Start follow-up visit'});if(!c){await newVisit(true)}}}catch(e){toast(t('impBad'))}}
 
-async function endSession(){const d=dirtyList().filter(p=>!p.sample);
+async function endSession(){imgWipe();const d=dirtyList().filter(p=>!p.sample);
  if(d.length){const r=await ask(t('wipe'),t('unsavedQ'));if(r){await exportData(d.length>1||S.patients.length>1)}else if(r===null){if(!await ask(t('wipe'),t('clearQ')))return}}
  try{sessionStorage.removeItem('rc_sess')}catch(e){}delete MEM.sessionStoragerc_sess;
  S.patients=samples();S.cur=S.patients[0].id;S.snap={};S.patients.forEach(p=>S.snap[p.id]=fp(p));S.cursor=0;S.last=null;S.hist=[];S.tab='hx';save();render()}
@@ -19032,6 +19049,7 @@ async function printCanvases(list){const cvs=list.flatMap(a4Slices);
  const done=()=>{document.body.classList.remove('printing');el.innerHTML='';removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  try{await new Promise(r=>setTimeout(r,200));window.print()}catch(err){done();toast('Print blocked here. Use Save PDF, then print the file.')}}
 
+setTimeout(imgRestore,0);
 /* ---------- wiring ---------- */
 document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
 $('#bLang').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';if(S.listening){micStop();}save();$('#vstat').textContent='';render()};
@@ -19045,7 +19063,7 @@ $('#pNew').onclick=async()=>{const n=await ask(t('newp'),'',{input:true});if(n==
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claudeusercontent|claude\.ai/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 $('#pMoreB').onclick=()=>{const m=$('#pMenu'),o=m.classList.toggle('hide');$('#pMoreB').setAttribute('aria-expanded',String(!o))};
 document.addEventListener('click',e=>{const m=$('#pMenu');if(m&&!m.classList.contains('hide')&&!e.target.closest('#pMoreB')){m.classList.add('hide');$('#pMoreB').setAttribute('aria-expanded','false')}});
-$('#pDel').onclick=async()=>{if(S.patients.length<2||!await ask(t('delp'),''))return;if(S.photos&&S.photos[S.cur]){S.photos[S.cur].forEach(x=>URL.revokeObjectURL(x.url));delete S.photos[S.cur]}S.pasteItem=null;S.pasteText='';S.patients=S.patients.filter(p=>p.id!==S.cur);S.cur=S.patients[0].id;S.cursor=0;S.hist=[];save();render()};
+$('#pDel').onclick=async()=>{if(S.patients.length<2||!await ask(t('delp'),''))return;imgDel(S.cur);if(S.photos&&S.photos[S.cur]){S.photos[S.cur].forEach(x=>URL.revokeObjectURL(x.url));delete S.photos[S.cur]}S.pasteItem=null;S.pasteText='';S.patients=S.patients.filter(p=>p.id!==S.cur);S.cur=S.patients[0].id;S.cursor=0;S.hist=[];save();render()};
 $('#pScan').onclick=startScan;$('#sCancel').onclick=stopScan;$('#sPhoto').onclick=()=>{stopScan();$('#fIn').click()};$('#uBtn').onclick=()=>{const d=dirtyList().filter(p=>!p.sample);if(d.length)savePdfFor(d.find(x=>x.id===S.cur)||d[0])};
 $('#pExp').onclick=()=>savePdfFor(P());$('#pBk').onclick=()=>exportData(false);$('#pImp').onclick=()=>$('#fIn').click();$('#fIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 (function(){const k='rc_theme';let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v)document.documentElement.dataset.theme=v;
@@ -19213,7 +19231,8 @@ function pasteHTML(){const ar=S.lang==='ar',L=(a,b)=>ar?b:a;return `<div class="
 function photoHTML(){const ar=S.lang==='ar',L=(a,b)=>ar?b:a,ph=(S.photos&&S.photos[S.cur])||[];
  const opt=(arr,v)=>arr.map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${esc(o[1])}</option>`).join('');
  const TY=[['photo',L('Photo','صورة')],['xray',L('X-ray or scan','أشعة')],['med',L('Medicine box or list','علبة دواء أو قائمة')]],ST=[['',L('When?','متى؟')],['before',L('Before','قبل')],['during',L('During','أثناء')],['after',L('After','بعد')]];
- return `<div class="card" id="phCard"><h3>${L('X-rays and photos','أشعة وصور')}</h3><div class="act wrapr"><label class="sb btnl">${L('Take a photo','التقاط صورة')}<input type="file" accept="image/*" capture="environment" data-ph="1" class="hide"></label><label class="sb btnl">${L('Choose pictures','اختيار صور')}<input type="file" accept="image/*" multiple data-ph="1" class="hide"></label></div><div class="phg">${ph.map((x,i)=>`<div class="phi"><img src="${x.url}" alt="" data-phv="${i}"><div class="phf"><select data-phl="${i}" aria-label="${L('Type','النوع')}">${opt(TY,x.l)}</select><select data-phs="${i}" aria-label="${L('Stage','المرحلة')}">${opt(ST,x.s||'')}</select><input data-pht="${i}" inputmode="numeric" maxlength="2" placeholder="${L('Tooth','سن')}" value="${esc(x.t||'')}" aria-label="${L('Tooth number','رقم السن')}"><input type="date" data-phdt="${i}" value="${esc(x.dt||'')}" aria-label="${L('Date','التاريخ')}"><input data-phn="${i}" maxlength="200" placeholder="${L('Note','ملاحظة')}" value="${esc(x.n||'')}"><button class="sb" data-phd="${i}">${L('Remove','حذف')}</button></div>${ocrHTML(x,i)}</div>`).join('')}</div>
+ const lost=S.imgLost&&S.imgLost[S.cur];
+ return `<div class="card" id="phCard"><h3>${L('X-rays and photos','أشعة وصور')}</h3>${lost?`<p class="sga">${L(lost+' picture(s) of this case were lost when the page reloaded. Open your saved file to get them back.',lost+' صورة ضاعت عند إعادة تحميل الصفحة. افتح ملفك المحفوظ لاستعادتها.')}</p>`:''}<div class="act wrapr"><label class="sb btnl">${L('Take a photo','التقاط صورة')}<input type="file" accept="image/*" capture="environment" data-ph="1" class="hide"></label><label class="sb btnl">${L('Choose pictures','اختيار صور')}<input type="file" accept="image/*" multiple data-ph="1" class="hide"></label></div><div class="phg">${ph.map((x,i)=>`<div class="phi"><img src="${x.url}" alt="" data-phv="${i}"><div class="phf"><select data-phl="${i}" aria-label="${L('Type','النوع')}">${opt(TY,x.l)}</select><select data-phs="${i}" aria-label="${L('Stage','المرحلة')}">${opt(ST,x.s||'')}</select><input data-pht="${i}" inputmode="numeric" maxlength="2" placeholder="${L('Tooth','سن')}" value="${esc(x.t||'')}" aria-label="${L('Tooth number','رقم السن')}"><input type="date" data-phdt="${i}" value="${esc(x.dt||'')}" aria-label="${L('Date','التاريخ')}"><input data-phn="${i}" maxlength="200" placeholder="${L('Note','ملاحظة')}" value="${esc(x.n||'')}"><button class="sb" data-phd="${i}">${L('Remove','حذف')}</button></div>${ocrHTML(x,i)}</div>`).join('')}</div>
  <p class="note">${L('Saved with the case in the PDF or backup file, with the same password. Pictures are shrunk to save space and location data is removed. Tap a picture to see it full screen. The app does not read X-rays or photos.','تُحفظ مع الحالة في ملف PDF أو النسخة الاحتياطية، بنفس كلمة السر. تُصغَّر الصور لتوفير المساحة وتُحذف بيانات الموقع. اضغط على صورة لعرضها بملء الشاشة. التطبيق لا يقرأ الأشعة ولا الصور.')}</p></div>`}
 function surgApply(){const root=$('#hxTab');if(!root)return;const p=P(),on=isSurg(p);const firstCard=root.firstElementChild;
  const tmp=document.createElement('div');tmp.innerHTML=pasteHTML()+surgHTML(p)+photoHTML();while(tmp.lastElementChild)root.insertBefore(tmp.lastElementChild,root.firstChild);
