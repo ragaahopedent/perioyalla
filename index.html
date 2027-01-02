@@ -181,6 +181,17 @@ header .hb{padding:6px 10px;font-size:14px;flex:none;min-height:40px}
 .keys button{min-height:44px;padding:0}
 #acts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#acts::-webkit-scrollbar{display:none}#acts button{flex:none}
 }
+
+@media(max-width:899px){
+body[data-tab=chart] .map{position:sticky;top:var(--vh,72px);z-index:18;background:var(--bg);padding:4px 0;margin:0 0 6px}
+.sb,.act button,.hdage,header .hb,#acts button,.btns button{min-height:44px}
+.keys button{min-height:44px}
+#unsaved{padding:3px 12px!important;font-size:13px}#unsaved .sb{min-height:36px}
+body.dirty .tabs button[data-tab=hx] svg{position:relative}
+body.dirty .tabs button[data-tab=hx]::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#d9480f;box-shadow:0 0 0 2px var(--card)}
+.tabs button{position:relative}
+}
+@media(max-width:899px){#sgCard .act button{white-space:normal;max-width:100%;text-align:center;line-height:1.25;padding:8px 14px}}
 </style>
 </head>
 <body>
@@ -188,7 +199,7 @@ header .hb{padding:6px 10px;font-size:14px;flex:none;min-height:40px}
  <div class="logo"><img id="hLogo" alt="PerioYalla" height="38"><span id="appName" class="sr"></span></div>
  <button class="hb" id="bSg" data-sgm="1" aria-pressed="false">Surgery</button>
  <button class="hb" id="bNum">FDI</button>
- <button class="hb" id="bTheme" aria-label="theme">◐</button><button class="hb" id="bLang">عربي</button>
+ <button class="hb" id="bTheme" aria-label="theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button><button class="hb" id="bLang">عربي</button>
 </header>
 <div class="pbar">
  <select id="pSel"></select><input id="hdAge" class="hdage" type="number" inputmode="numeric" min="0" max="120" placeholder="Age" aria-label="Age in years">
@@ -17211,7 +17222,7 @@ const STS=['existing','finding','planned','completed'];
 const SURFN={M:['Mesial','أنسي'],O:['Occlusal','إطباقي'],D:['Distal','وحشي'],B:['Buccal','شدقي'],L:['Lingual or palatal','لساني أو حنكي'],I:['Incisal','قاطع']};const SURFS='MODBLI';const cSurf=v=>{v=String(v||'').toUpperCase();return [...new Set([...v])].filter(c=>SURFS.includes(c)).join('')};
 
 function save(){sset('localStorage','rc_set',{lic:S.lic,rxFav:S.rxFav,def:S.def,fnInit:S.fnInit,lang:S.lang,num:S.num,clinic:S.clinic,voiceOk:S.voiceOk,readback:S.readback});sset('sessionStorage','rc_sess',{cur:S.cur,patients:S.patients,snap:S.snap});banner()}
-function banner(){const d=dirtyList().filter(p=>p.sample?false:true);const el=$('#unsaved');if(!el)return;el.classList.toggle('hide',!d.length);if(d.length){$('#uTxt').textContent=t('unsaved')+' '+d.map(p=>p.name||'—').join(', ');$('#uBtn').textContent=t('saveNow')}}
+function banner(){const d=dirtyList().filter(p=>p.sample?false:true);const el=$('#unsaved');if(!el)return;el.classList.toggle('hide',!d.length);document.body.classList.toggle('dirty',d.length>0);if(d.length){$('#uTxt').textContent=matchMedia('(max-width:899px)').matches?'● '+(S.lang==='ar'?'غير محفوظ':'Unsaved')+(d.length>1?' ('+d.length+')':''):t('unsaved')+' '+d.map(p=>p.name||'—').join(', ');$('#uBtn').textContent=t('saveNow')}}
 addEventListener('beforeunload',e=>{if(dirtyList().some(p=>!p.sample)){e.preventDefault();e.returnValue=''}});
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
 const lab=f=>isPri(f)?(S.num==='FDI'?f:PLET[f]):(S.num==='FDI'?f:toUni(f));
@@ -17925,13 +17936,14 @@ function renderChart(){
  $('#keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<button data-v="${v}" class="${v==0?'':v<=3?'g':v==4?'a':'r'}">${v}</button>`).join('')+`<button data-v="-1" style="background:#e9d5ff">±</button>`+`<button data-a="nextt" style="background:#e2e8f0" aria-label="next tooth">${ic('next')}</button>`;
  const tl=p.teeth[ls.t];
  $('#acts').innerHTML=[['mode',S.mode,S.mode==='PD'?'on':''],['newv',''+t('newv'),''],['read',ic('vol')+' '+t('read'),S.readback?'on':''],['bop',t('bop'),''],['plq',t('plq'),''],['sup',t('sup'),''],['furc',t('furc')+' '+(tl.furc[ls.sf]||''),tl.furc[ls.sf]?'on':''],['mob',t('mob')+' '+(tl.mob||''),tl.mob?'on':''],['miss',t('miss'),tl.miss?'on':''],['imp',t('imp'),tl.imp?'on':''],['back','◀',''],['next','▶','']]
+  .filter(x=>S.actsMore||['mode','bop','plq','back','next'].includes(x[0])).concat([['more',S.actsMore?(S.lang==='ar'?'أقل':'Less'):(S.lang==='ar'?'المزيد ⋯':'More ⋯'),S.actsMore?'on':'']])
   .map(([a,l,c])=>`<button data-a="${a}" class="${c}">${a==='mode'?(S.mode==='PD'?t('pd'):t('rec'))+' '+ic('swap'):l}</button>`).join('');
  requestAnimationFrame(fitChart);
 }
 const wide=()=>matchMedia('(min-width:900px)').matches;
-function stickyBottom(){let b=0;for(const e of [botNav()?null:document.querySelector('.tabs'),document.querySelector('.voice')]){if(e&&e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom)}return b}
+function stickyBottom(){let b=0;for(const e of [botNav()?null:document.querySelector('.tabs'),document.querySelector('.voice'),botNav()?document.querySelector('#map'):null]){if(e&&e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom)}return b}
 function botNav(){const n=document.querySelector('.tabs');return !!n&&getComputedStyle(n).position==='fixed'}
-function fitChart(){if(S.tab!=='chart')return;const w=$('#cwrap'),pad=document.querySelector('.pad');if(!w||!pad)return;
+function fitChart(){if(S.tab!=='chart')return;{const v=document.querySelector('.voice');if(v)document.documentElement.style.setProperty('--vh',v.offsetHeight+'px')}const w=$('#cwrap'),pad=document.querySelector('.pad');if(!w||!pad)return;
  document.documentElement.style.setProperty('--th',botNav()?'0px':document.querySelector('.tabs').offsetHeight+'px');
  const sb=stickyBottom(),padH=wide()?0:pad.offsetHeight+(botNav()?document.querySelector('.tabs').offsetHeight:0),avail=innerHeight-sb-padH-14;
  w.style.maxHeight=Math.max(200,avail)+'px';
@@ -17952,7 +17964,8 @@ $('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  const v=+b.dataset.v;if(v===-1){negNext=!negNext;b.style.outline=negNext?'3px solid #7c3aed':'';return}
  enter(negNext?-v:v);negNext=false});
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(a==='mode'){S.mode=S.mode==='PD'?'REC':'PD';render()}
+ if(a==='more'){S.actsMore=!S.actsMore;render()}
+ else if(a==='mode'){S.mode=S.mode==='PD'?'REC':'PD';render()}
  else if(a==='newv')newVisit();
  else if(a==='read'){S.readback=!S.readback;if(S.readback)speak('OK');render()}
  else if(['bop','plq','sup'].includes(a))flag(a);
@@ -19048,7 +19061,7 @@ function photoHTML(){const ar=S.lang==='ar',L=(a,b)=>ar?b:a,ph=(S.photos&&S.phot
  return `<div class="card" id="phCard"><h3>${L('X-rays and photos (optional)','أشعة وصور (اختياري)')}</h3><div class="act wrapr"><label class="sb btnl">${L('Take a photo','التقاط صورة')}<input type="file" accept="image/*" capture="environment" data-ph="1" class="hide"></label><label class="sb btnl">${L('Choose a picture','اختيار صورة')}<input type="file" accept="image/*" data-ph="1" class="hide"></label></div><div class="phg">${ph.map((x,i)=>`<div class="phi"><img src="${x.url}" alt="" data-phv="${i}"><select data-phl="${i}">${[['photo',L('Mouth photo','صورة الفم')],['xray',L('X-ray or scan','أشعة')],['med',L('Medicine box or list','علبة دواء أو قائمة')]].map(o=>`<option value="${o[0]}" ${x.l===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select><button class="sb" data-phd="${i}">${L('Remove','حذف')}</button>${ocrHTML(x,i)}</div>`).join('')}</div>
  <p class="note">${L('Pictures stay in this browser session only and are never saved or sent. Tap a picture to show it full screen. X-rays: view only, no AI reading. To keep one, save it with your phone camera or gallery. The app does not read pictures. To find medicines from a prescription, use Paste a prescription above.','تبقى الصور في جلسة المتصفح فقط ولا تُحفظ ولا تُرسل. اضغط على صورة لعرضها بملء الشاشة. للاحتفاظ بصورة احفظها بكاميرا الهاتف أو المعرض. علب الدواء: اقرأ الاسم واكتبه في قائمة الأدوية. قراءة النص المطبوع (أسماء على علبة أو قائمة) تعمل على هذا الجهاز فقط. لا تقرأ الخط اليدوي ولا الأشعة ولا صور الفم.')}</p></div>`}
 function surgApply(){const root=$('#hxTab');if(!root)return;const p=P(),on=isSurg(p);const firstCard=root.firstElementChild;
- const tmp=document.createElement('div');tmp.innerHTML=pasteHTML()+surgHTML(p)+photoHTML();while(tmp.lastElementChild)root.insertBefore(tmp.lastElementChild,root.firstChild);
+ const tmp=document.createElement('div');tmp.innerHTML=pasteHTML()+surgHTML(p)+photoHTML();while(tmp.lastElementChild)root.insertBefore(tmp.lastElementChild,root.firstChild);{const pc=$('#pasteCard'),ph=$('#phCard');if(pc)root.appendChild(pc);if(ph)root.appendChild(ph)}
  if(on){const med=($('#inMed')||{}).closest&&$('#inMed').closest('.card'),al=($('#inAl')||{}).closest&&$('#inAl').closest('.card');const sg=$('#sgCard');if(al)root.insertBefore(al,sg.nextSibling);if(med)root.insertBefore(med,sg.nextSibling)}}
 (function(){const _h=renderHx;renderHx=function(){_h.apply(this,arguments);if(S.tab==='hx'&&$('#riskTab')){$('#riskTab').classList.remove('hide');renderRisk()}surgApply()};
  const _r=render;render=function(){const p=P();document.body.dataset.tab=S.tab;if(isSurg(p)&&S.tab==='chart')S.tab='hx';if(S.tab==='risk'){S.tab='hx';S.toRisk=1}_r.apply(this,arguments);{const bs=$('#bSg');if(bs){const on=isSurg(p),ar=S.lang==='ar';bs.textContent=ar?'جراحة':'Surgery';bs.setAttribute('aria-pressed',on);bs.style.cssText=on?'background:#c0392b;color:#fff;font-weight:700':''}}document.querySelectorAll('.tabs button').forEach(b=>{b.style.display=((b.dataset.tab==='chart'&&isSurg(p))||b.dataset.tab==='risk')?'none':''});if(S.toRisk){S.toRisk=0;const r=$('#rkCard')||$('#riskTab');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),50)}}})();
