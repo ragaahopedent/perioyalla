@@ -1,0 +1,7 @@
+{
+  "name": "Clinic name",
+  "colour": "#1d4ed8",
+  "logo": "logo.png",
+  "url": "https://YOURPROJECT.supabase.co",
+  "key": "SUPABASE PUBLISHABLE (anon) KEY"
+}
