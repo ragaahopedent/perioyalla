@@ -14,7 +14,7 @@ for(const ar of [false,true]){const L=ar?'AR ':'EN ';
  await p.evaluate(()=>{const q=P();q.hist=q.hist||{};});await p.evaluate(()=>{P().name=P().name+' x';save()});
  ok(L+'start: case is unsaved',await dirty()===1,await dirty());
  let d=await run(['lbreq']);
- ok(L+'logbook-only PDF: 1 file',d.length===1,d);
+ ok(L+'logbook-only PDF: 1 file named -logbook',d.length===1&&/-logbook\.pdf$/.test(d[0]),d);
  ok(L+'logbook-only PDF: case STILL unsaved',await dirty()===1,await dirty());
  ok(L+'logbook-only toast says case not saved',await p.evaluate(()=>/NOT saved|لم تُحفظ/.test(document.querySelector('#toast,.toast')?.textContent||'')),await p.evaluate(()=>document.querySelector('#toast,.toast')?.textContent));
  d=await run(['rep','lbreq']);
