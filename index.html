@@ -248,6 +248,23 @@ body.surg .tabs .plus{order:-1}
 body.ps-open{overflow:hidden}
 }
 .vadd-n{font-size:12px;color:var(--mut)}#vadds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0}.vadd{border:1px solid var(--pri);background:var(--card);color:var(--deep);border-radius:999px;padding:6px 12px;min-height:36px;font:600 13px inherit}
+
+/* page picker: bottom sheet with chips */
+#pgSel{display:block!important;margin:0 0 6px}
+.pgAllRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 8px;cursor:pointer;min-height:44px}.pgAllRow input{width:22px;height:22px;margin:0}
+.pgG{margin:0 0 8px}.pgH{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 2px 5px}
+.pgChips{display:flex;flex-wrap:wrap;gap:6px}
+.pgChip{position:relative;margin:0;cursor:pointer}.pgChip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pgChip span{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px}
+.pgChip input:checked+span{background:var(--tint);border-color:var(--pri);font-weight:700;color:var(--deep)}
+.pgChip input:checked+span::before{content:"\2713";color:var(--pri);font-weight:800}
+.pgChip input:focus-visible+span,.pgAllRow:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+#dlg.pgsheet{align-items:flex-end!important}
+#dlg.pgsheet>.card{width:min(100vw,520px);max-height:88vh;border-radius:22px 22px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom));animation:psUp .22s ease-out}
+#dlg.pgsheet #dOk:disabled{opacity:.45}
+#dlg.pgsheet .btns{position:sticky;bottom:0;background:var(--card);padding-top:8px}
+#dlg.pgsheet .btns #dOk{flex:1 1 auto;min-height:48px}
+@media(max-width:899px){body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 44px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 94%,transparent) 65%);pointer-events:none;z-index:39}body.ps-open::after{display:none}}@media print{body::after{display:none}}
 </style>
 </head>
 <body>
@@ -18898,9 +18915,7 @@ $('#rbtns').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(a==='wa'){const n=phoneIntl(p.phone);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(summaryText()),'_blank')}
  else if(a==='mail')location.href='mailto:?subject='+encodeURIComponent((S.clinic||APP)+' — '+p.name)+'&body='+encodeURIComponent(summaryText());
  else if(a==='pdf'){await savePdfFor(p)}else if(a==='backup'){await exportData(false)}
- else{const blob=await canvasBlob(),file=new File([blob],'PerioYalla-'+fid(p)+'.png',{type:'image/png'});
-  if(a==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:p.name,text:dxShow(p,eff(p),S.lang)})}catch(err){}}
-  else{await saveBlob(blob,file.name);if(a==='share')toast('Share sheet not available here: image downloaded')}}});
+ else{await exportImages(p,a==='share'?'share':'png')}});
 function a4Slices(cv){const W=cv.width,PH=Math.floor(W*841.89/595.28);if(cv.height>PH&&cv.height<=PH*1.25){const f=PH/cv.height,c=document.createElement('canvas');c.width=W;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,PH);g.drawImage(cv,0,0,cv.width*f,PH);return [c]}const n=Math.max(1,Math.ceil(cv.height/PH)),r=[];for(let i=0;i<n;i++){const h=Math.min(PH,cv.height-i*PH),c=document.createElement('canvas');c.width=W;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,i*PH,W,h,0,0,W,h);r.push(c)}return r}
 async function makePdf(cvs,p,noData,pw){
  cvs=Array.isArray(cvs)?cvs:[cvs];const sl=cvs.flatMap(a4Slices),n=sl.length,enc=new TextEncoder(),parts=[],offs=[];let len=0;
@@ -18955,13 +18970,26 @@ async function prepare3D(p,sel){LBC={};if(sel.includes('lbreq'))LBC.lbreq=await 
  S.tab=tab;S.tview=tv;render()}
 var LBC={};
 function buildPageCanvases(p,sel){const out=[];for(const [k] of PAGES){if(!sel.includes(k))continue;if(k==='lbreq'||k==='lbatt'){out.push(...(LBC[k]||[]));continue}out.push(k==='rep'?drawCanvas('full'):k==='chart'?drawCanvas('chart'):k==='after'?drawAfterPage(p):k==='quote'?drawQuotePage(p):k==='rx'?drawRxPage(p):drawTabPage(p,k))}return out}
-async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'];
- const html=`<div id="pgSel">${PAGES.filter(x=>!(x[0]==='chart'&&isSurg(P()))).map(x=>`<label class="pgRow"><input type="checkbox" data-pg="${x[0]}" ${cur.includes(x[0])?'checked':''}> ${esc(ar?x[2]:x[1])}</label>`).join('')}<label class="pgRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label></div>`;
- const pr=ask(kind==='print'?(ar?'اختر الصفحات للطباعة':'Choose pages to print'):(ar?'اختر الصفحات لحفظ PDF':'Choose pages for the PDF'),kind==='print'?'':(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF keeps the full case data inside so it reopens. Exception: with a logbook sheet it holds no case data, and its pages show the patient names you typed.'),{html,ok:kind==='print'?(ar?'طباعة':'Print'):(ar?'حفظ PDF':'Save PDF')});
- {const rows=()=>[...document.querySelectorAll('#pgSel [data-pg]')],all=$('#pgAll'),sync=()=>{all.checked=rows().every(x=>x.checked)};sync();
-  all.onchange=()=>rows().forEach(x=>x.checked=all.checked);rows().forEach(x=>x.onchange=sync)}
- const r=await pr;if(!r)return null;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg);
+async function pickPages(kind){const ar=S.lang==='ar',cur=S.pages||['rep'],surg=isSurg(P());
+ const GR=[[ar?'للمريض':'For the patient',['quote','after','rx']],[ar?'سريري':'Clinical',['rep','risk','hx','teeth','chart']],[ar?'لوج بوك':'Logbook',['lbreq','lbatt']]];
+ const nm=k=>{const x=PAGES.find(y=>y[0]===k);return ar?x[2]:x[1]};
+ const html=`<div id="pgSel"><label class="pgAllRow"><input type="checkbox" id="pgAll"> <b>${ar?'الكل':'All'}</b></label>${GR.map(([g,ks])=>{const ok=ks.filter(k=>!(k==='chart'&&surg));return ok.length?`<div class="pgG"><div class="pgH">${esc(g)}</div><div class="pgChips">${ok.map(k=>`<label class="pgChip"><input type="checkbox" data-pg="${k}" ${cur.includes(k)?'checked':''}><span>${esc(nm(k))}</span></label>`).join('')}</div></div>`:''}).join('')}</div>`;
+ const pics=n=>ar?(n===1?'صورة واحدة':n===2?'صورتان':n<=10?n+' صور':n+' صورة'):n+' '+(n===1?'picture':'pictures');
+ const pg=n=>ar?(n===1?'صفحة واحدة':n===2?'صفحتان':n<=10?n+' صفحات':n+' صفحة'):n+' '+(n===1?'page':'pages');
+ const T={print:[ar?'الطباعة':'Print',n=>ar?'طباعة '+pg(n):'Print '+pg(n)],pdf:[ar?'حفظ PDF':'Save as PDF',n=>ar?'حفظ PDF ('+pg(n)+')':'Save PDF ('+pg(n)+')'],share:[ar?'مشاركة كصور':'Share as pictures',n=>ar?'مشاركة '+pics(n):'Share '+pics(n)],png:[ar?'حفظ كصور':'Save as pictures',n=>ar?'حفظ '+pics(n):'Save '+pics(n)]}[kind];
+ const note=kind==='print'?'':kind==='pdf'?(ar?'ملف PDF يحمل بيانات الحالة كاملة بداخله لإعادة فتحه، حتى لو اخترت بعض الصفحات فقط.':'The PDF keeps the full case data inside so it reopens. Exception: with a logbook sheet it holds no case data, and its pages show the patient names you typed.'):(ar?'الصور بلا كلمة سر، وكل صفحة صورة. أرسلها للمريض أو فريقك فقط.':'Pictures have no password, one picture per page. Send them only to the patient or your team.');
+ const dl=$('#dlg');dl.classList.add('pgsheet');
+ const pr=ask(T[0],note,{html,ok:T[1](cur.length)});
+ const rows=()=>[...document.querySelectorAll('#pgSel [data-pg]')],all=$('#pgAll'),ok=$('#dOk'),sync=()=>{const c=rows().filter(x=>x.checked).length;all.checked=c===rows().length;ok.textContent=c?T[1](c):T[0];ok.disabled=!c};sync();
+ all.onchange=()=>{rows().forEach(x=>x.checked=all.checked);sync()};rows().forEach(x=>x.onchange=sync);
+ const r=await pr;const sel=[...document.querySelectorAll('#pgSel [data-pg]')].filter(x=>x.checked).map(x=>x.dataset.pg);dl.classList.remove('pgsheet');ok.disabled=false;if(!r)return null;
  const res=PAGES.map(x=>x[0]).filter(k=>sel.includes(k));if(!res.length){toast(ar?'اختر صفحة واحدة على الأقل':'Pick at least one page');return null}S.pages=res;return res}
+/* pictures: one PNG per chosen page; iPhone share sheet takes several files at once, otherwise they download one by one */
+async function exportImages(p,mode){const sel=await pickPages(mode);if(!sel)return;await prepare3D(p,sel);const cvs=buildPageCanvases(p,sel),ar=S.lang==='ar';if(!cvs.length){toast(ar?'لا صفحات':'No pages');return}
+ const files=[];let n=0;for(const cv of cvs){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));n++;files.push(new File([blob],'PerioYalla-'+fid(p)+(cvs.length>1?'-'+n:'')+'.png',{type:'image/png'}))}
+ if(mode==='share'&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:p.name,text:dxShow(p,eff(p),S.lang)})}catch(err){}return}
+ for(const f of files){await saveBlob(f,f.name);await new Promise(r=>setTimeout(r,350))}
+ toast(mode==='share'?(ar?'المشاركة غير متاحة هنا: نُزّلت الصور':'Share sheet not available here: pictures downloaded'):(ar?'حُفظت '+files.length+' صورة':files.length+(files.length===1?' picture saved':' pictures saved')))}
 async function printPages(p,pre){const sel=pre||await pickPages('print');if(!sel)return;await prepare3D(p,sel);return printCanvases(buildPageCanvases(p,sel))}
 async function printCanvases(list){const cvs=list.flatMap(a4Slices);
  let el=$('#printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
