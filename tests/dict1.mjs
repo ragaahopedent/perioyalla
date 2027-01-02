@@ -1,0 +1,67 @@
+// Dictation target + plus menu. Speech is SIMULATED: a stub SpeechRecognition is installed and its onresult is fired by hand.
+// It proves the routing (which box gets the words). It does not prove a real microphone or the iPhone speech engine.
+import {createRequire} from 'module';const {chromium}=createRequire(import.meta.url)('playwright');
+const APP=process.env.APP||'file://'+process.cwd()+'/index.html';
+const b=await chromium.launch({args:['--no-sandbox']});
+let fails=0;const ok=(n,c,x)=>{console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x));if(!c)fails++};
+async function mk(ar){const ctx=await b.newContext({viewport:{width:390,height:800},isMobile:true,hasTouch:true});
+ await ctx.addInitScript(()=>{window.__rec=null;window.webkitSpeechRecognition=window.SpeechRecognition=class{constructor(){window.__rec=this}start(){this.on=true}stop(){this.on=false;this.onend&&this.onend()}};});
+ const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(APP);await p.waitForTimeout(600);
+ await p.click('#pNew');await p.fill('#dI','Dx');await p.click('#dOk');await p.waitForTimeout(300);if(ar){await p.click('#bLang');await p.waitForTimeout(300)}
+ p.say=async t=>{await p.evaluate(t=>window.__rec.onresult({resultIndex:0,results:[Object.assign([{transcript:t}],{isFinal:true})]}),t);await p.waitForTimeout(150)};
+ p.mic=async()=>{await p.evaluate(()=>{S.voiceOk=true});await p.click('#mic');await p.waitForTimeout(150)};return p}
+for(const ar of [false,true]){const L=ar?'AR ':'EN ';const p=await mk(ar);
+ for(const mode of ['perio','surgery']){
+  await p.evaluate(m=>{P().dept=m==='surgery'?'surgery':'perio';S.tab='hx';render()},mode);await p.waitForTimeout(300);
+  await p.focus('#snIn');await p.mic();
+  ok(L+mode+' mic press keeps focus in box',await p.evaluate(()=>document.activeElement.id==='snIn'),0);
+  ok(L+mode+' target chip visible',await p.evaluate(()=>!document.querySelector('#vtgt').classList.contains('hide')&&document.querySelector('#vtgt').textContent.length>5),await p.textContent('#vtgt'));
+  await p.fill('#snIn','');await p.say(ar?'سن ستة وثلاثين اتخلع':'tooth 36 extracted');
+  ok(L+mode+' speech lands in text box',(await p.inputValue('#snIn')).length>3,await p.inputValue('#snIn'));
+  ok(L+mode+' chart unchanged by that speech',await p.evaluate(()=>!P().teeth[36].miss),0);
+  // focus lost (tap on empty area), box stays the target
+  await p.evaluate(()=>document.activeElement.blur());await p.say('3 2 4');
+  ok(L+mode+' numbers go to box after blur, not chart',(await p.inputValue('#snIn')).includes('3 2 4')&&await p.evaluate(()=>P().teeth[18].pd[0].every(v=>v==null)),await p.inputValue('#snIn'));
+ }
+ // other tabs
+ await p.evaluate(()=>{P().dept='perio';S.tab='teeth';render()});await p.waitForTimeout(300);
+ await p.focus('#msum');await p.mic();await p.say('note one');ok(L+'teeth tab box',(await p.inputValue('#msum')).includes('note'),await p.inputValue('#msum'));
+ await p.evaluate(()=>{S.tab='rep';render()});await p.waitForTimeout(300);
+ await p.click('#rcom');await p.say('report note');ok(L+'report comment box',(await p.evaluate(()=>document.querySelector('#rcom').innerText)).includes('report note'),0);
+ await p.focus('#licIn');await p.say('Cairo clinic');ok(L+'report text input',(await p.inputValue('#licIn')).includes('Cairo'),await p.inputValue('#licIn'));
+ // number/date box: voice refuses, chart untouched
+ await p.evaluate(()=>{S.tab='hx';render()});await p.waitForTimeout(300);await p.focus('#hdAge');await p.say('tooth 18 3 2 4');
+ ok(L+'age box: speech not sent to chart',await p.evaluate(()=>P().teeth[18].pd[0].every(v=>v==null)&&document.querySelector('#vstat').textContent.length>3),await p.textContent('#vstat'));
+ // clear target chip
+ await p.focus('#snIn');await p.click('#vtgt');ok(L+'chip clears target',await p.evaluate(()=>S.box==null&&document.querySelector('#vtgt').classList.contains('hide')),0);
+ // back to chart voice
+ await p.evaluate(()=>{S.tab='chart';render()});await p.waitForTimeout(300);await p.say('tooth 18 3 2 4');
+ ok(L+'chart voice still works after target cleared',await p.evaluate(()=>P().teeth[18].pd[0].some(v=>v!=null)),await p.evaluate(()=>JSON.stringify(P().teeth[18].pd)));
+ // tapping the chart clears a box target
+ await p.evaluate(()=>{S.tab='hx';render()});await p.waitForTimeout(300);await p.focus('#snIn');await p.evaluate(()=>{S.tab='chart';render()});await p.waitForTimeout(300);await p.say('tooth 17 5 5 5');
+ ok(L+'hidden box is not a target on chart tab',await p.evaluate(()=>P().teeth[17].pd[0].some(v=>v!=null)),0);
+ // dialog box
+ await p.evaluate(()=>{S.tab='hx';render()});await p.waitForTimeout(200);await p.click('#pNew');await p.waitForTimeout(200);
+ ok(L+'dialog shows mic',await p.evaluate(()=>!document.querySelector('#dMic').classList.contains('hide')),0);
+ await p.click('#dMic');await p.say(ar?'منى':'Mona');ok(L+'dialog name by voice',(await p.inputValue('#dI')).length>1,await p.inputValue('#dI'));
+ await p.click('#dNo');await p.waitForTimeout(200);
+ ok(L+'target cleared after dialog closes',await p.evaluate(()=>S.box==null||S.box.id!=='dI'),0);
+ ok(L+'no page errors',p.errs.length===0,p.errs);
+}
+// plus menu
+{const p=await mk(false);
+ ok('plus button present',await p.locator('#plusBtn').isVisible(),0);
+ await p.click('#plusBtn');ok('menu opens',await p.evaluate(()=>!document.querySelector('#plusSheet').classList.contains('hide')),0);
+ await p.keyboard.press('Escape');ok('Escape closes',await p.evaluate(()=>document.querySelector('#plusSheet').classList.contains('hide')),0);
+ await p.click('#plusBtn');const n0=await p.evaluate(()=>S.patients.length);await p.click('[data-ps=new]');await p.waitForTimeout(200);
+ ok('New patient asks for a name first (no one-tap create)',await p.evaluate(a=>!document.querySelector('#dlg').classList.contains('hide')&&S.patients.length===a,n0),0);
+ await p.fill('#dI','Plus Pt');await p.click('#dOk');await p.waitForTimeout(200);ok('patient created after confirm',await p.evaluate(a=>S.patients.length===a+1&&P().name==='Plus Pt',n0),0);
+ await p.click('#plusBtn');await p.click('[data-ps=scan]');await p.waitForTimeout(300);ok('scan goes to Patient tab',await p.evaluate(()=>S.tab==='hx'&&!!document.querySelector('#pasteCard')),0);
+ await p.evaluate(()=>{P().dept='surgery';render()});
+ const order=await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].filter(x=>getComputedStyle(x).display!=='none').sort((a,c)=>(+getComputedStyle(a).order)-(+getComputedStyle(c).order)).map(x=>x.dataset.tab||'plus'));
+ ok('Surgery: plus first (left), 3 tabs',JSON.stringify(order)===JSON.stringify(['plus','hx','teeth','rep']),order);
+ await p.evaluate(()=>{P().dept='perio';render()});
+ const o2=await p.evaluate(()=>[...document.querySelectorAll('.tabs button')].filter(x=>getComputedStyle(x).display!=='none').sort((a,c)=>(+getComputedStyle(a).order)-(+getComputedStyle(c).order)).map(x=>x.dataset.tab||'plus'));
+ ok('Regular: plus in the middle',JSON.stringify(o2)===JSON.stringify(['hx','chart','plus','teeth','rep']),o2);
+ ok('no page errors',p.errs.length===0,p.errs);}
+await b.close();console.log(fails?fails+' FAILED':'ALL PASS');process.exitCode=fails?1:0;
